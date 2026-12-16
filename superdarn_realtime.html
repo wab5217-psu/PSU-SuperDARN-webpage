@@ -136,6 +136,12 @@
     background:#fff; color:var(--text); font:16px/1 sans-serif; cursor:pointer;
   }
   .zoom-controls button:hover{border-color:var(--accent); color:var(--accent);}
+  .map-interaction-hint{
+    position:absolute; z-index:4; top:10px; left:50%; transform:translateX(-50%);
+    padding:5px 9px; border:1px solid var(--border); border-radius:6px;
+    background:rgba(255,255,255,0.92); color:var(--text-dim);
+    font:12px/1.3 sans-serif; white-space:nowrap; pointer-events:none;
+  }
   .map-attribution{
     position:absolute; right:6px; bottom:4px; z-index:2;
     padding:1px 5px; background:rgba(255,255,255,0.82); border-radius:4px;
@@ -363,6 +369,7 @@
       </div>
       <div class="map-window" id="n-map-window">
         <div id="n-map" class="map-surface"></div>
+        <div class="map-interaction-hint" id="n-map-interaction-hint" role="status">Click map to enable zoom</div>
       </div>
       <div class="legend-row">
         <span class="legend-title" id="n-legend-title">Velocity (m/s)</span>
@@ -400,6 +407,7 @@
           <button id="s-zoom-in" type="button" aria-label="Zoom in">+</button>
           <button id="s-zoom-out" type="button" aria-label="Zoom out">−</button>
         </div>
+        <div class="map-interaction-hint" id="s-map-interaction-hint" role="status">Click map to enable zoom</div>
         <div class="map-attribution"><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a></div>
       </div>
       <div class="legend-row">
@@ -582,8 +590,23 @@
     zoom: 8,
     attributionControl: true
   });
+  let zoomEnabled = false;
+  const enableZoom = () => {
+    if (zoomEnabled) return;
+    zoomEnabled = true;
+    map.scrollZoom.enable();
+    map.doubleClickZoom.enable();
+    map.boxZoom.enable();
+    map.touchZoomRotate.enable();
+    map.addControl(new maplibregl.NavigationControl(), 'top-right');
+    document.getElementById('n-map-interaction-hint').remove();
+  };
 
-  map.addControl(new maplibregl.NavigationControl(), 'top-right');
+  map.scrollZoom.disable();
+  map.doubleClickZoom.disable();
+  map.boxZoom.disable();
+  map.touchZoomRotate.disable();
+  mapWindow.addEventListener('click', enableZoom, { once: true });
   new ResizeObserver(() => map.resize()).observe(mapWindow);
 
   map.once('load', () => {
@@ -894,9 +917,18 @@
   let projection;
   let geoPath;
   let zoomTransform = d3.zoomIdentity;
+  let zoomEnabled = false;
+  const interactionHint = document.getElementById('s-map-interaction-hint');
+  const enableZoom = () => {
+    if (zoomEnabled) return;
+    zoomEnabled = true;
+    interactionHint.remove();
+  };
 
   const zoomBehavior = d3.zoom()
     .scaleExtent([1, 16])
+    .filter(event => (!event.ctrlKey || event.type === 'wheel') && !event.button &&
+      (zoomEnabled || event.type === 'mousedown'))
     .on('zoom', event => {
       zoomTransform = event.transform;
       mapRoot.attr('transform', zoomTransform);
@@ -1033,8 +1065,15 @@
   selectProduct('velocity');
 
   svg.call(zoomBehavior);
-  d3.select('#s-zoom-in').on('click', () => svg.transition().duration(180).call(zoomBehavior.scaleBy, 1.5));
-  d3.select('#s-zoom-out').on('click', () => svg.transition().duration(180).call(zoomBehavior.scaleBy, 1 / 1.5));
+  mapWindow.addEventListener('click', enableZoom, { once: true });
+  d3.select('#s-zoom-in').on('click', () => {
+    if (!zoomEnabled) return enableZoom();
+    svg.transition().duration(180).call(zoomBehavior.scaleBy, 1.5);
+  });
+  d3.select('#s-zoom-out').on('click', () => {
+    if (!zoomEnabled) return enableZoom();
+    svg.transition().duration(180).call(zoomBehavior.scaleBy, 1 / 1.5);
+  });
   new ResizeObserver(resizeMap).observe(mapWindow);
   resizeMap();
   window.setInterval(resizeMap, 60000);

@@ -139,7 +139,7 @@
      /* Basic page styling to keep text readable */
     .main-content {
       flex: 1;
-      max-width: 900px;
+      max-width: 1100px;
       margin: 20px auto;
       padding: 0 15px;
       font-family: Arial, sans-serif;
@@ -168,6 +168,43 @@
       height: 260px;
       object-fit: cover;
       display: block;
+    }
+
+    .fov-mosaic img {
+      height: auto;
+      aspect-ratio: 1;
+      object-fit: contain;
+    }
+
+    .fov-institutions {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .fov-institutions caption {
+      padding: 8px 12px 4px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .fov-institutions th,
+    .fov-institutions td {
+      padding: 7px 10px;
+      border-top: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .fov-institutions thead,
+    .fov-institutions .group-heading {
+      background: var(--panel-2);
+    }
+
+    .fov-institutions a {
+      color: var(--accent);
     }
 
     .mosaic figcaption {
@@ -275,7 +312,128 @@
     </div>
   </header>
   <div class="main-content">
+      <h1>The Super Dual Auroral Radar Network - SuperDARN</h1>
+     <p> SuperDARN is a network of high-frequency (HF) radars used to study the ionosphere and magnetosphere. The network consists of 
+        multiple radar stations around the world, each contributing to our understanding of space weather and atmospheric dynamics. Each 
+        radar station is operated independently by a member institution, but the data are shared and analyzed collectively to provide a comprehensive view 
+        of the Earth's upper atmosphere.
+      </p>
+
+    <div class="mosaic fov-mosaic">
+      <figure>
+        <img src="images/202612130000_north_fov.png" alt="Northern Hemisphere field of view for the SuperDARN radar network">
+        <figcaption><strong>Northern Hemisphere Fields of View</strong></figcaption>
+        <table class="fov-institutions">
+          <caption>Radar institutions and sites</caption>
+          <thead>
+            <tr><th scope="col">Radar codes and sites</th><th scope="col">Operator and project website</th></tr>
+          </thead>
+          <tbody>
+            <tr class="group-heading"><th colspan="2" scope="rowgroup">US Institution Radars</th></tr>
+            <tr>
+              <td>KOD – Kodiak Island<br>KST – King Salmon</td>
+              <td>Penn State University (We Are!)<br><a href="https://superdarn.met.psu.edu/">Project website</a></td>
+            </tr>
+            <tr>
+              <td>GBR – Goose Bay Radar<br>KAP – Kapasksing<br>FHE – Fort Hayes East<br>FHW – Fort Hayes West<br>BKS – Blackstone</td>
+              <td>Virginia Polytechnic University<br><a href="https://superdarn.org/">Project website</a></td>
+            </tr>
+            <tr>
+              <td>CVE – Christmas Valley East<br>CVW – Christmas Valley West<br>ICE – Iceland East<br>ICW – Iceland West</td>
+              <td>Dartmouth College<br><a href="https://superdarn.thayer.dartmouth.edu/index.html">Project website</a></td>
+            </tr>
+            <tr>
+              <td>WAL – Wallops Island</td>
+              <td>Johns Hopkins University Applied Physics Lab<br><a href="https://superdarn.jhuapl.edu/">Project website</a></td>
+            </tr>
+            <tr class="group-heading"><th colspan="2" scope="rowgroup">International Partner Radars</th></tr>
+            <tr>
+              <td>SAS – Saskatoon<br>PGR – Prince George<br>INV – Inuvik<br>RKN – Rankin Inlet<br>CLY – Clyde River</td>
+              <td>University of Saskatchewan<br><a href="https://superdarn.ca/">Project website</a></td>
+            </tr>
+            <tr>
+              <td>HKE – Hokkado East<br>HKW – Hokkado West</td>
+              <td>Nagoya University<br><a href="https://cicr.isee.nagoya-u.ac.jp/hokkaido/site1/intro_e.html">Project website</a></td>
+            </tr>
+            <tr>
+              <td>HAN – Hankasalmi</td>
+              <td>University of Leicester<br><a href="https://le.ac.uk/physics/research/planetary-science/space-plasma-physics">Project website</a></td>
+            </tr>
+            <tr>
+              <td>LYR – Svalbard</td>
+              <td>University Center in Svalbard<br><a href="https://www.unis.no/project/superdarn-radar/">Project website</a></td>
+            </tr>
+            <tr>
+              <td>JME – Jiamusi East<br>HJE – Hejing East<br>HSW – Hejing West<br>LJE – Longjing East<br>LJW – Longjing West<br>SZE – Siziwang East<br>SZW – Siziwang West</td>
+              <td>Chinese National Space Science Center<br><a href="https://superdarn.nssdc.ac.cn/">Project website</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </figure>
+      <figure>
+        <img src="images/202612130000_south_fov.png" alt="Southern Hemisphere field of view for the SuperDARN radar network">
+        <figcaption><strong>Southern Hemisphere Fields of View</strong></figcaption>
+        <table class="fov-institutions">
+          <caption>Radar institutions and sites</caption>
+          <thead>
+            <tr><th scope="col">Radar codes and sites</th><th scope="col">Operator and project website</th></tr>
+          </thead>
+          <tbody>
+            <tr class="group-heading"><th colspan="2" scope="rowgroup">US Institution Radars</th></tr>
+            <tr>
+              <td>MCM – McMurdo Station<br>SPS – South Pole Station</td>
+              <td>Penn State University</td>
+            </tr>
+            <tr class="group-heading"><th colspan="2" scope="rowgroup">International Partner Radars</th></tr>
+            <tr>
+              <td>HAL – Halley Station<br>FIR – Falklin Islands Radar</td>
+              <td>British Antarctic Society<br><a href="https://www.bas.ac.uk/project/superdarn/">Project website</a></td>
+            </tr>
+            <tr>
+              <td>SYS – Syowa South<br>SYE – Syowa East</td>
+              <td>National Institute of Polar Research, Japan<br><a href="https://polaris.nipr.ac.jp/~SD/sdjapan/">Project website</a></td>
+            </tr>
+            <tr>
+              <td>SAN – SANE</td>
+              <td>South African National Space Agency<br><a href="https://www.sansa.org.za/digital-superdarn-radar-at-antarctica/">Project website</a></td>
+            </tr>
+            <tr>
+              <td>TIG – Tiger<br>UNW – Unwin<br>BPK – Buckland Park</td>
+              <td>La Trobe University</td>
+            </tr>
+            <tr>
+              <td>DCE – Dome C East<br>DCN – Dome C North</td>
+              <td>Institute for Space Astrophysics and Planetology<br><a href="https://www.pnra.aq/it/project/518/ionospheric-radar-hf-dce-and-dcn-concordia">Project website</a></td>
+            </tr>
+            <tr>
+              <td>KER – Kerguelen</td>
+              <td>Institut de Recherche en Astrophysique et Planétologie<br><a href="https://www.irap.omp.eu/en/sno/superdarn-2/">Project website</a></td>
+            </tr>
+            <tr>
+              <td>ZHO – Zhongshan Station</td>
+              <td>Polar Research Institute of China<br><a href="https://en.pric.org.cn/">Project website</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </figure>
+    </div>  
+
     <h1>SuperDARN at Penn State</h1>
+    <div class="mosaic fov-mosaic">
+      <figure>
+        <img src="images/202612130000_north_fov_kod_ksr.png" alt="Northern Hemisphere field of view for the SuperDARN radar network">
+        <figcaption><strong>Northern Hemisphere Fields of View</strong></figcaption>
+      </figure>
+      <figure>
+        <img src="images/202612130000_south_fov_sps_mcm.png" alt="Southern Hemisphere field of view for the SuperDARN radar network">
+        <figcaption><strong>Southern Hemisphere Fields of View</strong></figcaption>
+      </figure>
+    </div>
+    <p>The SuperDARN group at Penn State operates four radar systems that are part of the Super Dual Auroral Radar Network (SuperDARN), 
+      which is an international network of radar systems for studying the ionosphere and magnetosphere. We are in the Department of Meteorology 
+      and Atmospheric Science, which is part of the College of Earth and Mineral Sciences.</p>
+    <p> The four radars are located at high-latitude locations in both the northern and southern hemispheres: two in Alaska at Kodiak and King Salmon, and two in Antarctica at McMurdo Station and South Pole Station. Operation and maintenance of these systems is supported by grants from the US National Science Foundation.</p>
+
     <div class="mosaic">
       <figure>
         <img src="images/KodiakSite.JPG" alt="The Kodiak SuperDARN radar site in Alaska">
@@ -294,12 +452,42 @@
         <figcaption><strong>South Pole Station</strong><span>Antarctica</span></figcaption>
       </figure>
     </div>
-    <p>The SuperDARN group at Penn State operates four radar systems that are part of the Super Dual Auroral Radar Network (SuperDARN), 
-      which is an international network of radar systems for studying the ionosphere and magnetosphere. We are in the Department of Meteorology 
-      and Atmospheric Science, which is part of the College of Earth and Mineral Sciences.</p>
-    <p> The four radars are located at high-latitude locations in both the northern and southern hemispheres: two in Alaska at Kodiak and King Salmon, and two in Antarctica at McMurdo Station and South Pole Station. Operation and maintenance of these systems is supported by grants from the US National Science Foundation.</p>
+  <h2 style="margin-top:60px;">Penn State SuperDARN People</h2>
+  <h3> PI: Dr. William (Bill) Bristow</h3>
+  <p>
+    <img src="images/PoleSelfie.JPG" alt="Pole selfie"
+        style="float: left; width: 200px; height: auto; margin: 0 12px 8px 0;">
+        Dr. Bristow is a Professor in the Department of Meteorology and Atmospheric Science at Penn State. He has been involved with SuperDARN since 1992, 
+        and has been the Principal Investigator for the Penn State SuperDARN group since 2020. Prior to that he was on the faculty at the University of 
+        Alaska Fairbanks for over 20 years. His research interests include ionospheric and magnetospheric physics, space weather, and radar remote sensing 
+        of the upper atmosphere.
+  </p>  
+  <p style="margin-top: 20px;"> Faculty Profile: <a href="https://www.met.psu.edu/directory/william-bristow">https://www.met.psu.edu/directory/william-bristow</a></p>
+  <h3 style="margin-top: 30px;"> Students </h3>
+  <h3 style="margin-top: 20px;"> Matthew Wilcox </h3>
+  <p style="clear: both;">
+    <img src="images/matt_in_alaska.jpg" alt="Matt in Alaska"
+         style="float: left; width: 200px; height: auto; margin: 0 12px 8px 0;">
+        Matthew is a PhD student in the Department of Meteorology and Atmospheric Science at Penn State. He has been involved with SuperDARN since 2023, 
+        and has been working on the Penn State SuperDARN group since then. His research focus is the relationship between the plasma velocity and the
+        energetic particle precipitation that causes auroras.
 
-  </div>
+        Matt completed his master's of science degree in the Department of Meteorology and Atmospheric Science at Penn State in 2025. His thesis was titled 
+        "A Superposed Epoch of SuperDARN Plasma Convection, THEMIS All-Sky Auroral Brightness, and Their Covariance During Substorms"
+        
+  </p>
+
+  <h3 style="clear: both; margin-top: 140px;"> Eden Layne Thompson </h3>
+  <p style="clear: both; margin-top: 20px;">
+    <img src="images/eden_in_alaska.JPG" alt="Eden in Alaska"
+         style="float: left; width: 200px; height: auto; margin: 0 12px 8px 0;">
+        Eden is a MS student in the Department of Meteorology and Atmospheric Science at Penn State. She has been involved with SuperDARN since 2025, 
+        and has been working on the Penn State SuperDARN group since then. Her research focuses on the possible improvement of climatological models of
+        high-latitude plasma velocity by forming models in each latitude-longitude bin of a grid that covers the high-latitude regions. 
+  </p>
+</div>
+
+  
   <footer class="site-footer">
     <div class="footer-container">
       <div class="footer-column footer-brand">
