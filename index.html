@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SuperDARN @ Penn State</title>
+  <style>
+    :root {
+      --psu-blue: #001E44;
+      --psu-blue-2: #1E407C;
+      --accent: #0057B8;
+      --bg: #F5F7FA;
+      --panel: #FFFFFF;
+      --panel-2: #F0F3F8;
+      --text: #13203A;
+      --text-dim: #5B6B85;
+      --border: #DCE2EC;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar {
+      max-width: 1300px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand img {
+      height: 46px;
+      display: block;
+    }
+
+    .brand .divider {
+      width: 1px;
+      height: 34px;
+      background: var(--border);
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      color: var(--psu-blue);
+    }
+
+    .brand span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-dim);
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    nav {
+      display: flex;
+      gap: 4px;
+    }
+
+    nav a {
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 14px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      transition: 0.15s;
+    }
+
+    nav a:hover,
+    nav a:focus-visible {
+      color: var(--psu-blue);
+      background: var(--panel-2);
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #fff;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #2E9E4F;
+      box-shadow: 0 0 6px rgba(46, 158, 79, 0.5);
+    }
+
+    @media (max-width: 900px) {
+      .topbar {
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      nav {
+        order: 3;
+        width: 100%;
+        flex-wrap: wrap;
+      }
+    }
+     /* Basic page styling to keep text readable */
+    .main-content {
+      flex: 1;
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 0 15px;
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+    }
+
+    /* Radar site photo cards */
+    .mosaic {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .mosaic figure {
+      margin: 0;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: 0 1px 3px rgba(17, 30, 60, 0.06);
+    }
+
+    .mosaic img {
+      width: 100%;
+      height: 260px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .mosaic figcaption {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+    }
+
+    .mosaic figcaption strong {
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .mosaic figcaption span {
+      color: var(--text-dim);
+      font-size: 12px;
+    }
+
+    .site-footer {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+    }
+
+    .footer-container {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 24px;
+      padding: 20px clamp(16px, 4vw, 48px);
+    }
+
+    .footer-column img {
+      display: block;
+      width: auto;
+      height: 70px;
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    .footer-brand {
+      justify-self: start;
+    }
+
+    .footer-copyright {
+      color: var(--text-dim);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .footer-copyright p {
+      margin: 0;
+    }
+
+    .footer-funder {
+      justify-self: end;
+    }
+
+    @media (max-width: 600px) {
+      .mosaic {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-container {
+        grid-template-columns: 1fr 1fr;
+        column-gap: 16px;
+        row-gap: 12px;
+      }
+
+      .footer-column img {
+        height: 52px;
+      }
+
+      .footer-copyright {
+        grid-column: 1 / -1;
+        grid-row: 2;
+      }
+    }
+  </style>
+</head>
+<body data-connect-radar-status>
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <img src="psu_ems_rgb_2c.jpg" alt="Penn State College of Earth and Mineral Sciences logo">
+        <div class="divider"></div>
+        <div>
+          <h1>SuperDARN</h1>
+          <span>Dept. of Meteorology &amp; Atmospheric Science</span>
+        </div>
+      </div>
+      <nav aria-label="Main navigation">
+        <a href="superdarn_realtime.html">Real-Time Data</a>
+        <a href="summary_plots.html">Summary Plots</a>
+        <a href="#">Network</a>
+        <a href="#">Tutorials</a>
+        <a href="#">Publications</a>
+      </nav>
+      <div class="status-pill">
+        <span class="dot"></span>
+        <span data-radar-count aria-live="polite">0 radars online</span>
+      </div>
+    </div>
+  </header>
+  <div class="main-content">
+    <h1>SuperDARN at Penn State</h1>
+    <div class="mosaic">
+      <figure>
+        <img src="images/KodiakSite.JPG" alt="The Kodiak SuperDARN radar site in Alaska">
+        <figcaption><strong>Kodiak</strong><span>Alaska</span></figcaption>
+      </figure>
+      <figure>
+        <img src="images/KingSalmonAntenna.JPG" alt="The King Salmon SuperDARN radar site in Alaska">
+        <figcaption><strong>King Salmon</strong><span>Alaska</span></figcaption>
+      </figure>
+      <figure>
+        <img src="images/McMurdoAntenna_crop.jpg" alt="The McMurdo SuperDARN radar site in Antarctica">
+        <figcaption><strong>McMurdo Station</strong><span>Antarctica</span></figcaption>
+      </figure>
+      <figure>
+        <img src="images/SouthPoleSite_crop.jpg" alt="The South Pole SuperDARN radar site in Antarctica">
+        <figcaption><strong>South Pole Station</strong><span>Antarctica</span></figcaption>
+      </figure>
+    </div>
+    <p>The SuperDARN group at Penn State operates four radar systems that are part of the Super Dual Auroral Radar Network (SuperDARN), 
+      which is an international network of radar systems for studying the ionosphere and magnetosphere. We are in the Department of Meteorology 
+      and Atmospheric Science, which is part of the College of Earth and Mineral Sciences.</p>
+    <p> The four radars are located at high-latitude locations in both the northern and southern hemispheres: two in Alaska at Kodiak and King Salmon, and two in Antarctica at McMurdo Station and South Pole Station. Operation and maintenance of these systems is supported by grants from the US National Science Foundation.</p>
+
+  </div>
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-column footer-brand">
+        <img src="images/ps_hor_rgb_2c.jpg" alt="Penn State logo">
+      </div>
+      <div class="footer-column footer-copyright">
+        <p>&copy; Penn State College of Earth and Mineral Sciences. All rights reserved.</p>
+      </div>
+      <div class="footer-column footer-funder">
+        <img src="images/NSF_Official_logo_Med_Res_600ppi.png" alt="National Science Foundation logo">
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
+
+  <script src="radar_payload.js"></script>
+  <script src="radar_status.js"></script>
+</body>
+</html>

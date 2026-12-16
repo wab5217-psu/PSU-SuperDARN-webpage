@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Summary Plots | SuperDARN @ Penn State</title>
+  <style>
+    :root {
+      --psu-blue: #001E44;
+      --psu-blue-2: #1E407C;
+      --accent: #0057B8;
+      --bg: #F5F7FA;
+      --panel: #FFFFFF;
+      --panel-2: #F0F3F8;
+      --text: #13203A;
+      --text-dim: #5B6B85;
+      --border: #DCE2EC;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar {
+      max-width: 1300px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .brand img {
+      height: 46px;
+      display: block;
+    }
+
+    .brand .divider {
+      width: 1px;
+      height: 34px;
+      background: var(--border);
+    }
+
+    .brand h1 {
+      margin: 0;
+      color: var(--psu-blue);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .brand span {
+      display: block;
+      margin-top: 2px;
+      color: var(--text-dim);
+      font-size: 11px;
+    }
+
+    .brand .divider {
+      width: 1px;
+      height: 34px;
+      background: var(--border);
+    }
+
+    .brand h1 {
+      margin: 0;
+      color: var(--psu-blue);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .brand span {
+      display: block;
+      margin-top: 2px;
+      color: var(--text-dim);
+      font-size: 11px;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    nav a {
+      padding: 9px 14px;
+      border-radius: 8px;
+      color: var(--text-dim);
+      font-size: 14px;
+      text-decoration: none;
+    }
+
+    nav a:hover,
+    nav a.active {
+      color: var(--psu-blue);
+      background: var(--panel-2);
+    }
+
+    nav a.active {
+      font-weight: 600;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--text-dim);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #2E9E4F;
+      box-shadow: 0 0 6px rgba(46, 158, 79, 0.5);
+    }
+
+    main {
+      width: min(1300px, 100%);
+      flex: 1;
+      margin: 0 auto;
+      padding: 30px 24px 40px;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      color: var(--psu-blue);
+      font-size: 26px;
+    }
+
+    .intro {
+      margin: 0 0 20px;
+      color: var(--text-dim);
+      line-height: 1.55;
+    }
+
+    .plot-panel {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: 0 1px 3px rgba(17, 30, 60, 0.06);
+    }
+
+    .plot-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .control {
+      display: grid;
+      gap: 5px;
+    }
+
+    .control label {
+      color: var(--text-dim);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .control select,
+    .control input {
+      min-height: 38px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+    }
+
+    .date-control {
+      min-width: 160px;
+    }
+
+    .date-navigation {
+      display: flex;
+      gap: 6px;
+    }
+
+    .date-navigation button,
+    .open-plot {
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-2);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .date-navigation button:hover,
+    .open-plot:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .plot-control-spacer {
+      flex: 1;
+    }
+
+    .plot-status {
+      min-height: 18px;
+      margin: 0 0 10px;
+      color: var(--text-dim);
+      font-size: 12px;
+    }
+
+    .plot-viewer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      width: 100%;
+      height: min(78vh, 900px);
+      min-height: 560px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .plot-image {
+      display: none;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .plot-image.is-visible {
+      display: block;
+    }
+
+    .plot-pdf-viewer {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .site-footer {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+    }
+
+    .footer-container {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 24px;
+      padding: 20px clamp(16px, 4vw, 48px);
+    }
+
+    .footer-column img {
+      display: block;
+      width: auto;
+      height: 56px;
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    .footer-brand {
+      justify-self: start;
+    }
+
+    .footer-copyright {
+      color: var(--text-dim);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .footer-copyright p {
+      margin: 0;
+    }
+
+    .footer-funder {
+      justify-self: end;
+    }
+
+    @media (max-width: 900px) {
+      .topbar {
+        flex-wrap: wrap;
+      }
+
+      nav {
+        order: 3;
+        width: 100%;
+      }
+
+      .plot-viewer {
+        height: 72vh;
+        min-height: 440px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar {
+        padding: 12px 16px;
+      }
+
+      .brand img {
+        height: 38px;
+      }
+
+      nav a {
+        padding: 8px 10px;
+        font-size: 13px;
+      }
+
+      main {
+        padding: 24px 14px 32px;
+      }
+
+      .plot-panel {
+        padding: 12px;
+      }
+
+      .plot-control-spacer {
+        display: none;
+      }
+
+      .plot-viewer {
+        height: 68vh;
+        min-height: 360px;
+      }
+
+      .footer-container {
+        grid-template-columns: 1fr 1fr;
+        column-gap: 16px;
+        row-gap: 12px;
+      }
+
+      .footer-column img {
+        height: 46px;
+      }
+
+      .footer-copyright {
+        grid-column: 1 / -1;
+        grid-row: 2;
+      }
+    }
+  </style>
+</head>
+<body data-connect-radar-status data-plot-url-base="/daily_plots/">
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <img src="psu_ems_rgb_2c.jpg" alt="Penn State College of Earth and Mineral Sciences logo">
+        <div class="divider" aria-hidden="true"></div>
+        <div>
+          <h1>SuperDARN</h1>
+          <span>Dept. of Meteorology &amp; Atmospheric Science</span>
+        </div>
+      </div>
+      <nav aria-label="Main navigation">
+        <a href="superdarn_realtime.html">Real-Time Data</a>
+        <a href="summary_plots.html" class="active" aria-current="page">Summary Plots</a>
+        <a href="#">Network</a>
+        <a href="#">Tutorials</a>
+        <a href="#">Publications</a>
+      </nav>
+      <div class="status-pill">
+        <span class="dot" aria-hidden="true"></span>
+        <span data-radar-count aria-live="polite">0 radars online</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <h2>Summary Plots</h2>
+    <p class="intro">Browse daily radar summary plots by station and date.</p>
+
+    <section class="plot-panel" aria-label="Daily summary plot viewer">
+      <div class="plot-controls">
+        <div class="control">
+          <label for="plot-radar">Radar</label>
+          <select id="plot-radar">
+            <option value="kod" selected>Kodiak</option>
+            <option value="ksr">King Salmon</option>
+            <option value="mcm">McMurdo</option>
+            <option value="sps">South Pole</option>
+          </select>
+        </div>
+        <div class="control date-control">
+          <label for="plot-date">Date</label>
+          <input id="plot-date" type="date" value="2026-12-10">
+        </div>
+        <div class="date-navigation" aria-label="Change plot date">
+          <button id="plot-previous" type="button">Previous</button>
+          <button id="plot-next" type="button">Next</button>
+        </div>
+        <span class="plot-control-spacer"></span>
+        <a id="open-plot" class="open-plot" download>Download PDF</a>
+      </div>
+      <p class="plot-status" id="plot-status" role="status" aria-live="polite"></p>
+      <div id="plot-viewer" class="plot-viewer">
+        <img id="plot-image" class="plot-image" alt="">
+        <iframe id="plot-pdf-viewer" class="plot-pdf-viewer" title="PDF version of the selected daily summary plot" hidden></iframe>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-column footer-brand">
+        <img src="images/ps_hor_rgb_2c.jpg" alt="Penn State logo">
+      </div>
+      <div class="footer-column footer-copyright">
+        <p>&copy; Penn State College of Earth and Mineral Sciences. All rights reserved.</p>
+      </div>
+      <div class="footer-column footer-funder">
+        <img src="images/NSF_Official_logo_Med_Res_600ppi.png" alt="National Science Foundation logo">
+      </div>
+    </div>
+  </footer>
+
+  <script src="radar_payload.js"></script>
+  <script src="radar_status.js"></script>
+  <script>
+    const radarSelect = document.getElementById('plot-radar');
+    const dateInput = document.getElementById('plot-date');
+    const plotImage = document.getElementById('plot-image');
+    const pdfViewer = document.getElementById('plot-pdf-viewer');
+    const openPlot = document.getElementById('open-plot');
+    const status = document.getElementById('plot-status');
+    const plotUrlBase = document.body.dataset.plotUrlBase;
+    const canLoadHostedPlots = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+    const plotDirectoryByRadar = {
+      kod: { radarDirectory: 'KOD', channel: 'D' },
+      ksr: { radarDirectory: 'KSR', channel: 'A' },
+      mcm: { radarDirectory: 'MCM', channel: 'A' },
+      sps: { radarDirectory: 'SPS', channel: 'A' }
+    };
+
+    let plotRequestId = 0;
+
+    const selectedPlotUrls = () => {
+      const [year, month, day] = dateInput.value.split('-');
+      if (!year || !month || !day) return null;
+      const radar = radarSelect.value;
+      const plotLocation = plotDirectoryByRadar[radar];
+      if (!plotLocation) return null;
+      const date = `${year}${month}${day}`;
+      const { radarDirectory, channel } = plotLocation;
+      const directory = `${plotUrlBase}${radarDirectory}/${channel}/${year}/${month}.${day}`;
+      const filename = `RTI-${radarDirectory}.${channel}-p_l-beam_09-${date}0000_${date}2359`;
+      return { png: `${directory}/${filename}-1.png`, pdf: `${directory}/${filename}.pdf` };
+    };
+
+    const updatePlot = () => {
+      const requestId = ++plotRequestId;
+      const urls = selectedPlotUrls();
+      plotImage.classList.remove('is-visible');
+      plotImage.removeAttribute('src');
+      pdfViewer.hidden = true;
+      pdfViewer.removeAttribute('src');
+      openPlot.removeAttribute('href');
+      if (!urls) {
+        status.textContent = 'Choose a date to view a plot.';
+        return;
+      }
+
+      const radarName = radarSelect.options[radarSelect.selectedIndex].text;
+      const selectedPlot = `${radarName} · ${dateInput.value}`;
+      if (!canLoadHostedPlots) {
+        status.textContent = `${selectedPlot} — serve this page over HTTP(S) to load plot images.`;
+        return;
+      }
+
+      status.textContent = selectedPlot;
+      plotImage.alt = `${radarName} daily SuperDARN summary plot for ${dateInput.value}`;
+      plotImage.onload = () => {
+        if (requestId === plotRequestId) {
+          plotImage.classList.add('is-visible');
+          pdfViewer.hidden = true;
+          pdfViewer.removeAttribute('src');
+        }
+      };
+      plotImage.onerror = () => {
+        if (requestId === plotRequestId) {
+          status.textContent = `${selectedPlot} — PNG not available yet; displaying the PDF.`;
+          pdfViewer.src = urls.pdf;
+          pdfViewer.hidden = false;
+        }
+      };
+      plotImage.src = urls.png;
+      openPlot.href = urls.pdf;
+    };
+
+    const shiftDate = days => {
+      if (!dateInput.value) return;
+      const [year, month, day] = dateInput.value.split('-').map(Number);
+      const date = new Date(Date.UTC(year, month - 1, day + days));
+      dateInput.value = date.toISOString().slice(0, 10);
+      updatePlot();
+    };
+
+    radarSelect.addEventListener('change', updatePlot);
+    dateInput.addEventListener('change', updatePlot);
+    document.getElementById('plot-previous').addEventListener('click', () => shiftDate(-1));
+    document.getElementById('plot-next').addEventListener('click', () => shiftDate(1));
+    updatePlot();
+  </script>
+</body>
+</html>

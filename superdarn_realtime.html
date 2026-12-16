@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SuperDARN @ Penn State — Redesign Concept</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet"
+  integrity="sha384-gNYNsUmuZqDYiT3gbirWTV5K7rt71RoveS/yXAaU09d4ZUmeDVTD3XoqB6uJAIFR"
+  crossorigin="anonymous">
+<style>
+  :root{
+    --psu-blue:#001E44;
+    --psu-blue-2:#1E407C;
+    --psu-blue-light:#3E73C4;
+    --accent:#0057B8;
+    --accent-warm:#D96B27;
+    --bg:#F5F7FA;
+    --panel:#FFFFFF;
+    --panel-2:#F0F3F8;
+    --text:#13203A;
+    --text-dim:#5B6B85;
+    --border:#DCE2EC;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Segoe UI",Inter,system-ui,-apple-system,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+  }
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(255,255,255,0.92);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar{
+    max-width:1300px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 24px;
+  }
+  .brand{display:flex; align-items:center; gap:14px;}
+  .brand img{height:46px;display:block;}
+  .brand .divider{width:1px;height:34px;background:var(--border);}
+  .brand h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.2px;color:var(--psu-blue);}
+  .brand span{display:block;font-size:11px;color:var(--text-dim);font-weight:400;margin-top:2px;}
+  nav{display:flex;gap:4px;}
+  nav a{
+    color:var(--text-dim); text-decoration:none; font-size:14px;
+    padding:9px 14px; border-radius:8px; transition:.15s;
+  }
+  nav a:hover, nav a.active{color:var(--psu-blue); background:var(--panel-2);}
+  nav a.active{font-weight:600;}
+  .status-pill{
+    display:flex; align-items:center; gap:6px; font-size:12px;
+    color:var(--text-dim); border:1px solid var(--border);
+    padding:5px 10px; border-radius:999px; background:#fff;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:#2E9E4F;box-shadow:0 0 6px rgba(46,158,79,0.5);}
+
+  .hero{
+    max-width:1300px;margin:0 auto; padding:44px 24px 20px;
+    background:linear-gradient(180deg,#EAF0FA,transparent);
+  }
+  .hero h2{font-size:30px;margin:0 0 8px;color:var(--psu-blue);}
+  .hero p{color:var(--text-dim);max-width:720px;line-height:1.6;font-size:15px;}
+  .hero-tags{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;}
+  .tag{
+    font-size:12px;color:var(--accent);background:rgba(0,87,184,0.08);
+    border:1px solid rgba(0,87,184,0.25); padding:4px 10px;border-radius:999px;
+  }
+  .tag.stale{
+    color:var(--psu-blue);background:rgba(19,32,58,0.2);
+    border-color:rgba(19,32,58,0.45);
+  }
+
+  main{max-width:1300px;margin:0 auto;padding:10px 24px 60px;}
+
+  .section-head{
+    display:flex;align-items:baseline;justify-content:space-between;
+    margin:40px 0 16px;
+  }
+  .section-head h3{font-size:19px;margin:0;color:var(--psu-blue);}
+  .section-head a{color:var(--accent);font-size:13px;text-decoration:none;}
+
+  .hemisphere-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:20px;
+  }
+  @media(max-width:900px){.hemisphere-grid{grid-template-columns:1fr;}}
+
+  .hemi-card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    overflow:hidden;
+    display:flex;flex-direction:column;
+    box-shadow:0 1px 3px rgba(17,30,60,0.06);
+  }
+  .hemi-card .card-top{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px 18px 10px;
+  }
+  .hemi-card h4{margin:0;font-size:15px;color:var(--psu-blue);}
+  .hemi-card .radars{font-size:12px;color:var(--text-dim);margin-top:2px;}
+  .badge{
+    font-size:11px;background:rgba(46,158,79,0.1);color:#1E7A39;
+    border:1px solid rgba(46,158,79,0.3);padding:3px 8px;border-radius:999px;
+  }
+
+  /* --- inline map display (replaces the old iframe) --- */
+  .map-window{
+    position:relative; width:auto; aspect-ratio:1/1; height:auto;
+    margin:0 18px 10px; border-radius:10px; overflow:hidden;
+    border:1px solid var(--border); background:#EEF2F8;
+  }
+  @media(max-width:900px){
+    .map-window{ aspect-ratio:auto; height:60vh; min-height:320px; }
+  }
+  .map-window > .map-surface{ position:absolute; inset:0; width:100%; height:100%; }
+  .info-row{
+    display:flex; gap:10px; margin:0 18px 14px; flex-wrap:wrap;
+  }
+  .info-box{
+    flex:1 1 0; min-width:150px;
+    padding:8px 10px; background:var(--panel-2);
+    color:var(--text); border:1px solid var(--border); border-radius:8px;
+    font:12px/1.45 "Segoe UI",sans-serif; white-space:pre-line;
+  }
+  .zoom-controls{
+    position:absolute; z-index:3; top:10px; right:10px;
+    display:flex; flex-direction:column; gap:4px;
+  }
+  .zoom-controls button{
+    width:28px; height:28px; border:1px solid var(--border); border-radius:6px;
+    background:#fff; color:var(--text); font:16px/1 sans-serif; cursor:pointer;
+  }
+  .zoom-controls button:hover{border-color:var(--accent); color:var(--accent);}
+  .map-attribution{
+    position:absolute; right:6px; bottom:4px; z-index:2;
+    padding:1px 5px; background:rgba(255,255,255,0.82); border-radius:4px;
+    font:10px/1.2 sans-serif; color:var(--text-dim);
+  }
+  .map-attribution a{color:var(--text-dim);}
+  .map-error-box{
+    position:absolute; z-index:4; bottom:10px; left:10px; right:10px;
+    padding:8px 10px; background:#fff; border:1px solid #c0392b; border-radius:8px;
+    font:12px/1.4 sans-serif; color:var(--text);
+  }
+
+  .legend-row{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    margin:0 18px 14px; padding:8px 12px;
+    background:var(--panel-2); border:1px solid var(--border); border-radius:8px;
+    font-size:11.5px; color:var(--text-dim);
+  }
+  .legend-row .legend-title{font-weight:600; color:var(--text); white-space:nowrap;}
+  .legend-bar-wrap{display:flex; align-items:center; gap:7px;}
+  .legend-bar{width:100px; height:12px; border:1px solid var(--border); border-radius:3px;}
+
+  .card-actions{
+    display:flex;gap:8px;padding:0 18px 18px;
+  }
+  .btn{
+    flex:1; text-align:center; font-size:13px; padding:9px 10px; border-radius:8px;
+    border:1px solid var(--border); color:var(--text); text-decoration:none;
+    background:var(--panel-2); transition:.15s; cursor:pointer;
+  }
+  .btn:hover{border-color:var(--accent); color:var(--accent);}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600;}
+  .btn.primary:hover{opacity:.9;color:#fff;}
+
+  .plot-type-row{display:flex;gap:6px;padding:0 18px 12px;flex-wrap:wrap;}
+  .chip{
+    font-size:11.5px; padding:5px 10px; border-radius:8px; color:var(--text-dim);
+    border:1px solid var(--border); cursor:pointer; background:#fff;
+  }
+  .chip.active{background:var(--psu-blue-2);color:#fff;border-color:var(--psu-blue-2);}
+  .chip[disabled]{opacity:.45; cursor:not-allowed;}
+
+  .summary-panel{
+    background:var(--panel); border:1px solid var(--border); border-radius:var(--radius);
+    padding:20px; box-shadow:0 1px 3px rgba(17,30,60,0.06);
+  }
+  .summary-controls{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;align-items:center;}
+  .summary-controls select, .summary-controls input{
+    background:#fff;border:1px solid var(--border);color:var(--text);
+    padding:8px 12px;border-radius:8px;font-size:13px;
+  }
+  .summary-controls .spacer{flex:1;}
+  .summary-meta{font-size:12px;color:var(--text-dim);}
+  .summary-plot-placeholder{
+    height:260px;border-radius:10px;border:1px dashed var(--border);
+    display:flex;align-items:center;justify-content:center;color:var(--text-dim);font-size:13px;
+    background:var(--panel-2);
+  }
+
+  /* --- Range-time (RTI) rolling 24h plot --- */
+  .rti-strip-row, .rti-row{
+    display:flex; align-items:stretch; gap:8px; margin-bottom:6px;
+  }
+  .rti-canvas-wrap{
+    flex:1; position:relative; min-width:0;
+    border:1px solid var(--border); border-radius:8px; background:#fff; overflow:hidden;
+  }
+  .rti-canvas-wrap canvas{display:block;width:100%;height:100%;}
+  .rti-strip-wrap{ height:56px; }
+  .rti-param-wrap{ height:150px; }
+  .rti-label{
+    position:absolute; top:4px; left:8px; font-size:11px; font-weight:600;
+    color:var(--text-dim); pointer-events:none; z-index:2;
+  }
+  .rti-legend{
+    width:64px; flex:0 0 64px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:4px;
+    font-size:10.5px; color:var(--text-dim); text-align:center;
+  }
+  .rti-legend .bar{ width:13px; flex:1; border:1px solid var(--border); border-radius:3px; }
+  .rti-axis{ height:27px; display:flex; }
+  .rti-axis .spacer-r{width:64px;flex:0 0 64px;}
+  .rti-axis-labels{
+    flex:1; position:relative; height:100%;
+    font-size:10.5px; color:var(--text-dim);
+  }
+  .rti-axis-tick{
+    position:absolute; top:0; height:5px; border-left:1px solid var(--border);
+  }
+  .rti-axis-tick span{
+    position:absolute; top:7px; left:0; transform:translateX(-50%);
+    white-space:nowrap; line-height:12px;
+  }
+  .rti-axis-tick:first-child span{transform:none;}
+  .rti-axis-tick:last-child span{transform:translateX(-100%);}
+  .rti-yaxis{
+    width:30px; flex:0 0 30px; display:flex; flex-direction:column;
+    justify-content:space-between; align-items:flex-end;
+    font-size:10px; color:var(--text-dim); padding:4px 4px 4px 0;
+  }
+  .rti-gate-max, .rti-gate-min{
+    position:absolute; right:6px; font-size:10px; color:var(--text-dim);
+    background:rgba(255,255,255,0.75); padding:0 3px; border-radius:3px; z-index:2;
+  }
+  .rti-gate-max{top:4px;} .rti-gate-min{bottom:4px;}
+  .rti-nodata{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:11.5px; color:var(--text-dim); text-align:center; padding:0 16px; z-index:1;
+  }
+
+  .cards-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  @media(max-width:900px){.cards-3{grid-template-columns:1fr;}}
+  .info-card{
+    background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+    padding:18px; font-size:13.5px; color:var(--text-dim); line-height:1.6;
+    box-shadow:0 1px 3px rgba(17,30,60,0.06);
+  }
+  .info-card h5{color:var(--psu-blue);margin:0 0 8px;font-size:14.5px;}
+
+  .site-footer {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+    }
+
+    .footer-container {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 24px;
+      padding: 20px clamp(16px, 4vw, 48px);
+    }
+
+    .footer-column img {
+      display: block;
+      width: auto;
+      height: 70px;
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    .footer-brand {
+      justify-self: start;
+    }
+
+    .footer-copyright {
+      color: var(--text-dim);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .footer-copyright p {
+      margin: 0;
+    }
+
+    .footer-funder {
+      justify-self: end;
+    }
+/* 
+  footer{
+    border-top:1px solid var(--border); padding:28px 24px; text-align:center;
+    color:var(--text-dim); font-size:12.5px; background:var(--panel);
+  }
+ */
+ </style>
+</head>
+<body>
+
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <img src="psu_ems_rgb_2c.jpg" alt="Penn State College of Earth and Mineral Sciences logo">
+      <div class="divider"></div>
+      <div>
+        <h1>SuperDARN</h1>
+        <span>Dept. of Meteorology &amp; Atmospheric Science</span>
+      </div>
+    </div>
+    <nav>
+      <a href="#" class="active">Real-Time Data</a>
+      <a href="summary_plots.html">Summary Plots</a>
+      <a href="#">Network</a>
+      <a href="#">Tutorials</a>
+      <a href="#">Publications</a>
+    </nav>
+    <div class="status-pill">
+      <span class="dot"></span>
+      <span data-radar-count aria-live="polite">0 radars online</span>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <h2>Live ionospheric radar observations</h2>
+  <p>Real-time HF backscatter data from Penn State–operated SuperDARN radars, updated as data for each new beam direction arrives. The buttons below indicate which radars are currently providing data.</p>
+  <div class="hero-tags">
+    <span class="tag stale" data-radar="kingsalmon">● King Salmon</span>
+    <span class="tag stale" data-radar="kodiak">● Kodiak</span>
+    <span class="tag stale" data-radar="southpole">● South Pole</span>
+    <span class="tag stale" data-radar="mcmurdo">● McMurdo</span>
+  </div>
+</div>
+
+<main>
+
+  <div class="section-head">
+    <h3>Live Map Windows</h3>
+  </div>
+
+  <div class="hemisphere-grid">
+
+    <!-- Northern hemisphere window: Kodiak + King Salmon -->
+    <div class="hemi-card" id="north-card">
+      <div class="card-top">
+        <div>
+          <h4>Northern Window</h4>
+          <div class="radars">Kodiak · King Salmon</div>
+        </div>
+        <span class="badge">● live</span>
+      </div>
+      <div class="plot-type-row">
+        <button class="chip" data-product="power">Power</button>
+        <button class="chip active" data-product="velocity">Velocity</button>
+        <button class="chip" data-product="width">Spectral Width</button>
+      </div>
+      <div class="map-window" id="n-map-window">
+        <div id="n-map" class="map-surface"></div>
+      </div>
+      <div class="legend-row">
+        <span class="legend-title" id="n-legend-title">Velocity (m/s)</span>
+        <div class="legend-bar-wrap">
+          <span id="n-legend-min">-1000</span>
+          <div class="legend-bar" id="n-legend-bar"></div>
+          <span id="n-legend-max">+1000</span>
+        </div>
+      </div>
+      <div class="info-row">
+        <div class="info-box" id="n-radar-info-kodiak">Kodiak — waiting for radar data...</div>
+        <div class="info-box" id="n-radar-info-kingsalmon">King Salmon — waiting for radar data...</div>
+      </div>
+    </div>
+
+    <!-- Southern hemisphere window: South Pole + McMurdo -->
+    <div class="hemi-card" id="south-card">
+      <div class="card-top">
+        <div>
+          <h4>Southern Window</h4>
+          <div class="radars">South Pole · McMurdo</div>
+        </div>
+        <span class="badge">● live</span>
+      </div>
+      <div class="plot-type-row">
+        <button class="chip" data-product="power">Power</button>
+        <button class="chip active" data-product="velocity">Velocity</button>
+        <button class="chip" data-product="width">Spectral Width</button>
+      </div>
+      <div class="map-window" id="s-map-window">
+        <div id="s-map" class="map-surface">
+          <svg id="s-map-svg" style="display:block;width:100%;height:100%;touch-action:none;" role="img" aria-label="Map centered on the south magnetic pole"></svg>
+        </div>
+        <div class="zoom-controls" id="s-zoom-controls">
+          <button id="s-zoom-in" type="button" aria-label="Zoom in">+</button>
+          <button id="s-zoom-out" type="button" aria-label="Zoom out">−</button>
+        </div>
+        <div class="map-attribution"><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a></div>
+      </div>
+      <div class="legend-row">
+        <span class="legend-title" id="s-legend-title">Velocity (m/s)</span>
+        <div class="legend-bar-wrap">
+          <span id="s-legend-min">-1000</span>
+          <div class="legend-bar" id="s-legend-bar"></div>
+          <span id="s-legend-max">+1000</span>
+        </div>
+      </div>
+      <div class="info-row">
+        <div class="info-box" id="s-radar-info-southpole">South Pole — waiting for radar data...</div>
+        <div class="info-box" id="s-radar-info-mcmurdo">McMurdo — waiting for radar data...</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section-head">
+    <h3>Summary Plots</h3>
+    <a href="#">Archive browser →</a>
+  </div>
+  <div class="summary-panel">
+    <div class="summary-controls">
+      <select id="rti-radar-select">
+        <option value="">Select radar…</option>
+        <option value="kodiak">Kodiak</option>
+        <option value="kingsalmon">King Salmon</option>
+        <option value="southpole">South Pole</option>
+        <option value="mcmurdo">McMurdo</option>
+      </select>
+      <select id="rti-beam-select">
+        <option value="">Beam…</option>
+      </select>
+      <div class="spacer"></div>
+      <span class="summary-meta" id="rti-meta">Rolling 24-hour window · live, no radar/beam selected</span>
+    </div>
+
+    <div id="rti-plot" style="display:none;">
+      <div class="rti-strip-row">
+        <div class="rti-canvas-wrap rti-strip-wrap">
+          <span class="rti-label">Freq (MHz) / Noise (dB)</span>
+          <canvas id="rti-freq-canvas"></canvas>
+        </div>
+        <div class="rti-legend" style="font-size:9.5px;line-height:1.5;">
+          <span style="color:#1E407C;">— Freq</span>
+          <span style="color:#D96B27;">╌ Sky Noise</span>
+          <span style="color:#2E9E4F;">⋯ Search Noise</span>
+        </div>
+      </div>
+      <div class="rti-row">
+        <div class="rti-canvas-wrap rti-param-wrap">
+          <span class="rti-label">Velocity</span>
+          <span class="rti-gate-max" id="rti-vel-range-max">0 km</span>
+          <span class="rti-gate-min" id="rti-vel-range-min">0 km</span>
+          <canvas id="rti-vel-canvas"></canvas>
+        </div>
+        <div class="rti-legend">
+          <span>+1000</span><div class="bar" id="rti-vel-bar"></div><span>-1000</span>
+          <span style="margin-top:2px;">m/s</span>
+        </div>
+      </div>
+      <div class="rti-row">
+        <div class="rti-canvas-wrap rti-param-wrap">
+          <span class="rti-label">Power</span>
+          <span class="rti-gate-max" id="rti-pwr-range-max">0 km</span>
+          <span class="rti-gate-min" id="rti-pwr-range-min">0 km</span>
+          <canvas id="rti-pwr-canvas"></canvas>
+        </div>
+        <div class="rti-legend">
+          <span>40</span><div class="bar" id="rti-pwr-bar"></div><span>0</span>
+          <span style="margin-top:2px;">SNR dB</span>
+        </div>
+      </div>
+      <div class="rti-row">
+        <div class="rti-canvas-wrap rti-param-wrap">
+          <span class="rti-label">Spectral Width</span>
+          <span class="rti-gate-max" id="rti-width-range-max">0 km</span>
+          <span class="rti-gate-min" id="rti-width-range-min">0 km</span>
+          <canvas id="rti-width-canvas"></canvas>
+        </div>
+        <div class="rti-legend">
+          <span>200</span><div class="bar" id="rti-width-bar"></div><span>0</span>
+          <span style="margin-top:2px;">m/s</span>
+        </div>
+      </div>
+      <div class="rti-axis">
+        <div class="rti-axis-labels" id="rti-axis-labels"></div>
+        <div class="spacer-r"></div>
+      </div>
+    </div>
+    <div class="summary-plot-placeholder" id="rti-placeholder">Select a radar and beam above to display the rolling 24-hour range-time plot</div>
+  </div>
+
+  <div class="section-head">
+    <h3>About the Network</h3>
+  </div>
+  <div class="cards-3">
+    <div class="info-card">
+      <h5>Scientific Goals</h5>
+      SuperDARN radars observe small-scale structure in high-latitude ionospheric convection, providing global-scale views of plasma circulation.
+    </div>
+    <div class="info-card">
+      <h5>Radar Fundamentals</h5>
+      Each HF phased-array radar scans 16 beams, measuring backscatter power, Doppler velocity, and spectral width in near real time.
+    </div>
+    <div class="info-card">
+      <h5>Penn State Radars</h5>
+      Penn State operates Kodiak and King Salmon in Alaska, and South Pole and McMurdo in Antarctica, as part of the international SuperDARN collaboration.
+    </div>
+  </div>
+
+</main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-column footer-brand">
+        <img src="images/ps_hor_rgb_2c.jpg" alt="Penn State logo">
+      </div>
+      <div class="footer-column footer-copyright">
+        <p>&copy; Penn State College of Earth and Mineral Sciences. All rights reserved.</p>
+      </div>
+      <div class="footer-column footer-funder">
+        <img src="images/NSF_Official_logo_Med_Res_600ppi.png" alt="National Science Foundation logo">
+      </div>
+    </div>
+  </footer>
+
+<!-- ======================= Northern Window: Kodiak / King Salmon (MapLibre) ======================= -->
+<script src="./radar_payload.js"></script>
+<script src="./radar_status.js"></script>
+<script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"
+  integrity="sha384-1qC0PnXk2fgMDybOtZF1ui4LM5Sxm7o0TbEkwfxTTVdlZvuNENNGCKUub7d644HP"
+  crossorigin="anonymous"></script>
+<script>
+(function(){
+  const centerLat = 75.0;
+  const centerLon = -160.0;
+  const min_lat = 60.0;
+  const max_lat = 75.0;
+  const min_lon = 145.0;
+  const max_lon = 265.0;
+
+  const valid = [centerLat, centerLon, min_lat, max_lat, min_lon, max_lon]
+    .every(Number.isFinite) &&
+    min_lat < max_lat && min_lon < max_lon &&
+    max_lon - min_lon <= 360 &&
+    min_lat >= -85.051129 && max_lat <= 85.051129 &&
+    min_lon >= -180 && min_lon <= 180 &&
+    centerLat >= -85.051129 && centerLat <= 85.051129 &&
+    centerLon >= -180 && centerLon <= 180;
+
+  const mapWindow = document.getElementById('n-map-window');
+  if (!valid) {
+    mapWindow.insertAdjacentHTML('beforeend',
+      '<div class="map-error-box">Invalid coordinates. Check the latitude and longitude values and ranges.</div>');
+    return;
+  }
+
+  const map = new maplibregl.Map({
+    container: 'n-map',
+    style: {
+      version: 8,
+      sources: {
+        continents: {
+          type: 'geojson',
+          data: 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_land.geojson',
+          attribution: 'Natural Earth'
+        }
+      },
+      layers: [
+        { id: 'ocean', type: 'background', paint: { 'background-color': '#d9ecf2' } },
+        { id: 'continents', type: 'fill', source: 'continents',
+          paint: { 'fill-color': '#E6EFE2', 'fill-outline-color': '#5b8753' } },
+        { id: 'continent-outline', type: 'line', source: 'continents',
+          paint: { 'line-color': '#30452d', 'line-width': 1.2 } }
+      ]
+    },
+    center: [centerLon, centerLat],
+    zoom: 8,
+    attributionControl: true
+  });
+
+  map.addControl(new maplibregl.NavigationControl(), 'top-right');
+  new ResizeObserver(() => map.resize()).observe(mapWindow);
+
+  map.once('load', () => {
+    const beamPersistenceMs = 5 * 60 * 1000;
+    const beamData = new Map();
+    const fovOutlines = new Map();
+    const socketInfo = new Map();
+    const infoBoxes = {
+      kodiak: document.getElementById('n-radar-info-kodiak'),
+      kingsalmon: document.getElementById('n-radar-info-kingsalmon')
+    };
+    // Match station names leniently (substring, case/space-insensitive) since the
+    // feed's station_name string may not exactly equal our box keys.
+    const matchInfoBox = name => {
+      const n = (name || '').toLowerCase();
+      if (n.includes('kodiak')) return infoBoxes.kodiak;
+      if (n.includes('king')) return infoBoxes.kingsalmon;
+      return null;
+    };
+    const legendTitle = document.getElementById('n-legend-title');
+    const legendMax = document.getElementById('n-legend-max');
+    const legendMin = document.getElementById('n-legend-min');
+    const legendBar = document.getElementById('n-legend-bar');
+    const chips = document.querySelectorAll('#north-card .chip[data-product]');
+    let selectedProduct = 'power';
+
+    // The backend sends v_cmap / p_cmap: arrays of hex color strings representing the
+    // actual colormap in use for velocity and power (also reused for spectral width, which
+    // has no dedicated cmap). The legend bar is built from whichever array was most recently
+    // received, so it always matches the colors actually appearing in the data.
+    let currentVCmap = null;
+    let currentPCmap = null;
+    const defaultLegendGradients = {
+      velocity: 'linear-gradient(to right, #A6CEE3 0%, #A6CEE3 40%, #808080 50%, #8B0000 58%, #FFDDE0 100%)',
+      width: 'linear-gradient(to right, #000080 0%, #0000ff 12.5%, #00ffff 37.5%, #ffff00 62.5%, #ff0000 87.5%, #800000 100%)',
+      power: 'linear-gradient(to right, #000080 0%, #0000ff 12.5%, #00ffff 37.5%, #ffff00 62.5%, #ff0000 87.5%, #800000 100%)'
+    };
+    const cmapToGradientCSS = cmap => {
+      if (!RadarPayload.isValidColorMap(cmap)) return null;
+      if (cmap.length === 1) return cmap[0];
+      const stops = cmap.map((c, i) => `${c} ${(i / (cmap.length - 1) * 100).toFixed(2)}%`);
+      return `linear-gradient(to right, ${stops.join(', ')})`;
+    };
+    const updateLegendBar = () => {
+      const cmap = selectedProduct === 'velocity' ? currentVCmap : currentPCmap;
+      legendBar.style.background = cmapToGradientCSS(cmap) || defaultLegendGradients[selectedProduct];
+    };
+
+    // Colors are supplied directly by the backend as per-feature properties:
+    // velocity_color (fallback: color) for velocity, power_color for power.
+    // Spectral width has no precomputed color field, so it is interpolated
+    // client-side from the raw w_l value, with a gray fallback when absent —
+    // this matches kod_ksr_rt_fov.html exactly.
+    const spectralWidthColorExpression = [
+      'case',
+      ['has', 'w_l'],
+      ['interpolate', ['linear'], ['get', 'w_l'],
+        0, '#000080', 25, '#0000ff', 75, '#00ffff', 125, '#ffff00', 175, '#ff0000', 200, '#800000'],
+      '#808080'
+    ];
+    map.addSource('radar', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addLayer({
+      id: 'radar-cells', type: 'fill', source: 'radar',
+      filter: ['==', ['get', 'kind'], 'radar-cell'],
+      paint: { 'fill-color': ['coalesce', ['get', 'velocity_color'], ['get', 'color']], 'fill-opacity': 0.8 }
+    });
+    map.addLayer({
+      id: 'radar-fov-outline', type: 'line', source: 'radar',
+      filter: ['==', ['get', 'kind'], 'fov-outline'],
+      paint: { 'line-color': '#999999', 'line-width': 1.5, 'line-opacity': 1 }
+    });
+
+    map.fitBounds([[min_lon, min_lat], [max_lon, max_lat]], { padding: 36, maxZoom: 16, duration: 0 });
+    const fittedZoom = map.getZoom();
+    map.jumpTo({ center: [centerLon, centerLat], zoom: fittedZoom });
+
+    const updateRadarSource = () => {
+      const now = Date.now();
+      for (const [beam, entry] of beamData) {
+        if (now - entry.updatedAt >= beamPersistenceMs) beamData.delete(beam);
+      }
+      for (const [socketId, entry] of socketInfo) {
+        if (now - entry.updatedAt >= beamPersistenceMs) socketInfo.delete(socketId);
+      }
+
+      const features = [
+        ...[...beamData.values()].flatMap(entry => entry.features),
+        ...[...fovOutlines.values()].flatMap(entry => entry)
+      ];
+      map.getSource('radar').setData({ type: 'FeatureCollection', features });
+      const updatedBoxes = new Set();
+      for (const [, entry] of socketInfo) {
+        const box = matchInfoBox(entry.stationName);
+        if (!box) continue;
+        const packetTime = typeof entry.pkt_time === 'string'
+          ? entry.pkt_time.split('T')[1]?.slice(0, 8) ?? 'N/A' : 'N/A';
+        box.textContent = [
+          `${entry.stationName}`,
+          `Beam: ${entry.beam ?? 'N/A'}  Time: ${packetTime}`,
+          `Frequency: ${entry.frequency}`,
+          `Noise : ${entry.noise}`
+        ].join('\n');
+        updatedBoxes.add(box);
+      }
+      if (!updatedBoxes.has(infoBoxes.kodiak)) infoBoxes.kodiak.textContent = 'Kodiak — waiting for radar data...';
+      if (!updatedBoxes.has(infoBoxes.kingsalmon)) infoBoxes.kingsalmon.textContent = 'King Salmon — waiting for radar data...';
+    };
+
+    const selectProduct = product => {
+      selectedProduct = product;
+      const fillColor = product === 'velocity'
+        ? ['coalesce', ['get', 'velocity_color'], ['get', 'color']]
+        : product === 'power'
+          ? ['get', 'power_color']
+          : spectralWidthColorExpression;
+      map.setPaintProperty('radar-cells', 'fill-color', fillColor);
+      for (const chip of chips) {
+        chip.classList.toggle('active', chip.dataset.product === product);
+      }
+      if (product === 'velocity') {
+        legendTitle.textContent = 'Velocity (m/s)';
+        legendMin.textContent = '-1000';
+        legendMax.textContent = '+1000';
+      } else if (product === 'width') {
+        legendTitle.textContent = 'Spectral Width (m/s)';
+        legendMin.textContent = '0';
+        legendMax.textContent = '200';
+      } else {
+        legendTitle.textContent = 'Power (SNR dB)';
+        legendMin.textContent = '0';
+        legendMax.textContent = '40';
+      }
+      updateLegendBar();
+    };
+    for (const chip of chips) {
+      chip.addEventListener('click', () => selectProduct(chip.dataset.product));
+    }
+    selectProduct('velocity');
+
+    const wsHost = window.location.hostname || '127.0.0.1';
+    const wsUrl = `ws://${wsHost}:8765/`;
+    const reconnectIntervalMs = 5000;
+
+    // The backend replays up to 24h of recent history (same message format as live
+    // packets) immediately after a client connects, so the time-series plots can be
+    // filled in at startup. The map windows must NOT display that replay — they should
+    // only ever show data as it newly arrives. Each packet carries its own observation
+    // time in geojson.time; a packet is treated as live only if that time is within a
+    // small tolerance of wall-clock "now". Replayed history packets (which carry old
+    // timestamps) are parsed (for validation) but discarded before touching the map.
+    const MAP_LIVE_TOLERANCE_MS = 20000;
+    const isLiveMapPacket = geojson => {
+      if (typeof geojson.time !== 'string') return true;
+      const hasTZ = /[Zz]|[+-]\d\d:?\d\d$/.test(geojson.time);
+      const ms = Date.parse(hasTZ ? geojson.time : `${geojson.time}Z`);
+      if (!Number.isFinite(ms)) return true;
+      return Date.now() - ms <= MAP_LIVE_TOLERANCE_MS;
+    };
+
+    const connectWebSocket = () => {
+      const ws = new WebSocket(wsUrl);
+      ws.onopen = () => console.info(`Connected to radar data at ${wsUrl}`);
+      ws.onmessage = ({ data }) => {
+        const geojson = RadarPayload.parse(data, [7043, 7044]);
+        if (!geojson) {
+          console.error('Ignoring invalid or out-of-range North radar update');
+          return;
+        }
+        if (!isLiveMapPacket(geojson)) return; // discard replayed startup history
+        const socketId = geojson.socket_id;
+        if (!geojson.beam_id.endsWith(':outline')) {
+          RadarStatus.markPacketReceived(geojson.station_name);
+          RadarPayload.setBounded(socketInfo, socketId, {
+            stationName: geojson.station_name, beam: geojson.beam,
+            pkt_time: geojson.pkt_time ?? geojson.time,
+            frequency: geojson.frequency, noise: geojson.noise, updatedAt: Date.now()
+          }, 4);
+        }
+        if (RadarPayload.isValidColorMap(geojson.v_cmap)) {
+          currentVCmap = geojson.v_cmap;
+          if (selectedProduct === 'velocity') updateLegendBar();
+        }
+        if (RadarPayload.isValidColorMap(geojson.p_cmap)) {
+          currentPCmap = geojson.p_cmap;
+          if (selectedProduct === 'power' || selectedProduct === 'width') updateLegendBar();
+        }
+        const outlineFeatures = geojson.features.filter(f => f.properties?.kind === 'fov-outline');
+        if (outlineFeatures.length > 0) {
+          RadarPayload.setBounded(fovOutlines, geojson.beam_id, outlineFeatures, 4);
+        } else {
+          RadarPayload.setBounded(
+            beamData,
+            geojson.beam_id,
+            { features: geojson.features, updatedAt: Date.now() },
+            128
+          );
+        }
+        updateRadarSource();
+      };
+      ws.onerror = error => console.error(`WebSocket connection error at ${wsUrl}`, error);
+      ws.onclose = () => {
+        console.warn('WebSocket disconnected; retrying in 5 seconds');
+        window.setTimeout(connectWebSocket, reconnectIntervalMs);
+      };
+    };
+    connectWebSocket();
+    window.setInterval(updateRadarSource, 1000);
+  });
+})();
+</script>
+
+<!-- ======================= Southern Window: South Pole / McMurdo (D3 stereographic) ======================= -->
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"
+  integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i"
+  crossorigin="anonymous"></script>
+<script>
+(function(){
+  const centerLat = -84.79;
+  const centerLon = 61.24;
+
+  const getSubsolarData = (date = new Date()) => {
+    const startOfYear = Date.UTC(date.getUTCFullYear(), 0, 0);
+    const diff = date - startOfYear;
+    const dayOfYear = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const b = ((2 * Math.PI) / 365.0) * (dayOfYear - 81);
+    const eotMinutes = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
+    const utcHours = date.getUTCHours() + date.getUTCMinutes() / 60.0 + date.getUTCSeconds() / 3600.0;
+    let lon = -15.0 * (utcHours - 12.0 + eotMinutes / 60.0);
+    lon = ((lon + 180) % 360 + 360) % 360 - 180;
+    return { lon, eotMinutes };
+  };
+  const getSubsolarBearing = longitude => {
+    const centerLatitude = centerLat * Math.PI / 180;
+    const deltaLongitude = (longitude - centerLon) * Math.PI / 180;
+    return Math.atan2(
+      Math.sin(deltaLongitude),
+      -Math.sin(centerLatitude) * Math.cos(deltaLongitude)
+    ) * 180 / Math.PI;
+  };
+
+  const landUrl = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_land.geojson';
+  const mapContainer = document.getElementById('s-map');
+  const mapWindow = document.getElementById('s-map-window');
+  const svg = d3.select('#s-map-svg');
+  const ocean = svg.append('rect').attr('fill', '#d9ecf2');
+  const clipId = 's-polar-map-clip';
+  const clipRect = svg.append('defs').append('clipPath').attr('id', clipId).append('rect');
+  const viewport = svg.append('g').attr('clip-path', `url(#${clipId})`);
+  const mapRoot = viewport.append('g');
+  const landLayer = mapRoot.append('g');
+  const cellLayer = mapRoot.append('g');
+  const outlineLayer = mapRoot.append('g');
+
+  const beamPersistenceMs = 5 * 60 * 1000;
+  const beamData = new Map();
+  const fovOutlines = new Map();
+  const socketInfo = new Map();
+  const infoBoxes = {
+    southpole: document.getElementById('s-radar-info-southpole'),
+    mcmurdo: document.getElementById('s-radar-info-mcmurdo')
+  };
+  // Match station names leniently (substring, case/space-insensitive) since the
+  // feed's station_name string may not exactly equal our box keys (e.g. "SPS", "South Pole Station").
+  const matchInfoBox = name => {
+    const n = (name || '').toLowerCase();
+    if (n.includes('south') || n.includes('sps')) return infoBoxes.southpole;
+    if (n.includes('mcmurdo') || n.includes('mcm')) return infoBoxes.mcmurdo;
+    return null;
+  };
+  const legendTitle = document.getElementById('s-legend-title');
+  const legendMax = document.getElementById('s-legend-max');
+  const legendMin = document.getElementById('s-legend-min');
+  const legendBar = document.getElementById('s-legend-bar');
+  const chips = document.querySelectorAll('#south-card .chip[data-product]');
+  let selectedProduct = 'power';
+  let landFeatures = [];
+
+  // The backend sends v_cmap / p_cmap: arrays of hex color strings representing the
+  // actual colormap in use for velocity and power (also reused for spectral width, which
+  // has no dedicated cmap). The legend bar is built from whichever array was most recently
+  // received, so it always matches the colors actually appearing in the data.
+  let currentVCmap = null;
+  let currentPCmap = null;
+  const defaultLegendGradients = {
+    velocity: 'linear-gradient(to right, #A6CEE3 0%, #A6CEE3 40%, #808080 50%, #8B0000 58%, #FFDDE0 100%)',
+    width: 'linear-gradient(to right, #000080 0%, #0000ff 12.5%, #00ffff 37.5%, #ffff00 62.5%, #ff0000 87.5%, #800000 100%)',
+    power: 'linear-gradient(to right, #000080 0%, #0000ff 12.5%, #00ffff 37.5%, #ffff00 62.5%, #ff0000 87.5%, #800000 100%)'
+  };
+  const cmapToGradientCSS = cmap => {
+    if (!RadarPayload.isValidColorMap(cmap)) return null;
+    if (cmap.length === 1) return cmap[0];
+    const stops = cmap.map((c, i) => `${c} ${(i / (cmap.length - 1) * 100).toFixed(2)}%`);
+    return `linear-gradient(to right, ${stops.join(', ')})`;
+  };
+  const updateLegendBar = () => {
+    const cmap = selectedProduct === 'velocity' ? currentVCmap : currentPCmap;
+    legendBar.style.background = cmapToGradientCSS(cmap) || defaultLegendGradients[selectedProduct];
+  };
+
+  // Colors are supplied directly by the backend as per-feature properties:
+  // velocity_color (fallback: color) for velocity, power_color for power.
+  // Spectral width has no precomputed color field, so it is interpolated
+  // client-side from the raw w_l value — matches kod_ksr_rt_fov.html's convention.
+  const widthColorScale = d3.scaleLinear()
+    .domain([0, 25, 75, 125, 175, 200])
+    .range(['#000080', '#0000ff', '#00ffff', '#ffff00', '#ff0000', '#800000'])
+    .clamp(true);
+  let projection;
+  let geoPath;
+  let zoomTransform = d3.zoomIdentity;
+
+  const zoomBehavior = d3.zoom()
+    .scaleExtent([1, 16])
+    .on('zoom', event => {
+      zoomTransform = event.transform;
+      mapRoot.attr('transform', zoomTransform);
+    });
+
+  const reversePolygonWinding = feature => {
+    const { geometry } = feature;
+    if (geometry.type === 'Polygon') {
+      return { ...feature, geometry: { ...geometry, coordinates: geometry.coordinates.map(ring => [...ring].reverse()) } };
+    }
+    if (geometry.type === 'MultiPolygon') {
+      return { ...feature, geometry: { ...geometry, coordinates: geometry.coordinates.map(polygon => polygon.map(ring => [...ring].reverse())) } };
+    }
+    return feature;
+  };
+
+  const renderFeatureLayers = () => {
+    if (!geoPath) return;
+
+    landLayer.selectAll('path')
+      .data(landFeatures)
+      .join('path')
+      .attr('d', geoPath)
+      .attr('fill', '#E6EFE2')
+      .attr('stroke', '#5b8753')
+      .attr('stroke-width', 0.7)
+      .attr('vector-effect', 'non-scaling-stroke');
+
+    const radarFeatures = [
+      ...[...beamData.values()].flatMap(entry => entry.features),
+      ...[...fovOutlines.values()].flatMap(entry => entry)
+    ];
+    const cells = radarFeatures.filter(f => f.properties?.kind === 'radar-cell');
+    const outlines = radarFeatures.filter(f => f.properties?.kind === 'fov-outline');
+
+    cellLayer.selectAll('path')
+      .data(cells)
+      .join('path')
+      .attr('d', feature => geoPath(reversePolygonWinding(feature)))
+      .attr('fill', feature => {
+        const properties = feature.properties || {};
+        if (selectedProduct === 'velocity') return properties.velocity_color || properties.color || '#808080';
+        if (selectedProduct === 'width') {
+          return typeof properties.w_l === 'number' ? widthColorScale(properties.w_l) : '#808080';
+        }
+        return properties.power_color || '#808080';
+      })
+      .attr('fill-opacity', 0.8)
+      .attr('stroke', 'none');
+
+    outlineLayer.selectAll('path')
+      .data(outlines)
+      .join('path')
+      .attr('d', geoPath)
+      .attr('fill', 'none')
+      .attr('stroke', '#999999')
+      .attr('stroke-width', 1.5)
+      .attr('vector-effect', 'non-scaling-stroke');
+  };
+
+  const resizeMap = () => {
+    const { width, height } = mapContainer.getBoundingClientRect();
+    if (!width || !height) return;
+
+    svg.attr('viewBox', `0 0 ${width} ${height}`);
+    ocean.attr('width', width).attr('height', height);
+    clipRect.attr('width', width).attr('height', height);
+    const visibleRadius = Math.min(width, height) * 0.45;
+    const maxLatitude = -60;
+    const maxAngularDistance = (maxLatitude - centerLat) * Math.PI / 180;
+    const { lon: subsolarLongitude } = getSubsolarData();
+    projection = d3.geoStereographic()
+      .rotate([-centerLon, -centerLat, getSubsolarBearing(subsolarLongitude)])
+      .clipAngle(100)
+      .translate([width / 2, height / 2])
+      .scale(visibleRadius / Math.tan(maxAngularDistance / 2));
+    geoPath = d3.geoPath(projection);
+    mapRoot.attr('transform', zoomTransform);
+    renderFeatureLayers();
+  };
+
+  const updateRadarSource = () => {
+    const now = Date.now();
+    for (const [beam, entry] of beamData) {
+      if (now - entry.updatedAt >= beamPersistenceMs) beamData.delete(beam);
+    }
+    for (const [socketId, entry] of socketInfo) {
+      if (now - entry.updatedAt >= beamPersistenceMs) socketInfo.delete(socketId);
+    }
+
+    renderFeatureLayers();
+    const updatedBoxes = new Set();
+    for (const [, entry] of socketInfo) {
+      const box = matchInfoBox(entry.stationName);
+      if (!box) continue;
+      const packetTime = typeof entry.pkt_time === 'string'
+        ? entry.pkt_time.split('T')[1]?.slice(0, 8) ?? 'N/A' : 'N/A';
+      box.textContent = [
+        `${entry.stationName}`,
+        `Beam: ${entry.beam ?? 'N/A'}  Time: ${packetTime}`,
+        `Frequency: ${entry.frequency}`,
+        `Noise : ${entry.noise}`
+      ].join('\n');
+      updatedBoxes.add(box);
+    }
+    if (!updatedBoxes.has(infoBoxes.southpole)) infoBoxes.southpole.textContent = 'South Pole — waiting for radar data...';
+    if (!updatedBoxes.has(infoBoxes.mcmurdo)) infoBoxes.mcmurdo.textContent = 'McMurdo — waiting for radar data...';
+  };
+
+  const selectProduct = product => {
+    selectedProduct = product;
+    for (const chip of chips) {
+      chip.classList.toggle('active', chip.dataset.product === product);
+    }
+    if (product === 'velocity') {
+      legendTitle.textContent = 'Velocity (m/s)';
+      legendMin.textContent = '-1000';
+      legendMax.textContent = '+1000';
+    } else if (product === 'width') {
+      legendTitle.textContent = 'Spectral Width (m/s)';
+      legendMin.textContent = '0';
+      legendMax.textContent = '200';
+    } else {
+      legendTitle.textContent = 'Power (SNR dB)';
+      legendMin.textContent = '0';
+      legendMax.textContent = '40';
+    }
+    updateLegendBar();
+    renderFeatureLayers();
+  };
+  for (const chip of chips) {
+    chip.addEventListener('click', () => selectProduct(chip.dataset.product));
+  }
+  selectProduct('velocity');
+
+  svg.call(zoomBehavior);
+  d3.select('#s-zoom-in').on('click', () => svg.transition().duration(180).call(zoomBehavior.scaleBy, 1.5));
+  d3.select('#s-zoom-out').on('click', () => svg.transition().duration(180).call(zoomBehavior.scaleBy, 1 / 1.5));
+  new ResizeObserver(resizeMap).observe(mapWindow);
+  resizeMap();
+  window.setInterval(resizeMap, 60000);
+
+  fetch(landUrl)
+    .then(response => {
+      if (!response.ok) throw new Error(`Natural Earth request failed with status ${response.status}`);
+      return response.json();
+    })
+    .then(geojson => {
+      if (!Array.isArray(geojson.features)) throw new TypeError('Natural Earth response has no feature collection');
+      landFeatures = geojson.features;
+      renderFeatureLayers();
+    })
+    .catch(error => {
+      console.error('Could not load Natural Earth land data:', error);
+      const errorBox = document.createElement('div');
+      errorBox.className = 'map-error-box';
+      errorBox.textContent = `Could not load basemap: ${error.message}`;
+      mapWindow.append(errorBox);
+    });
+
+  const wsHost = window.location.hostname || '127.0.0.1';
+  const wsUrl = `ws://${wsHost}:8766/`;
+  const reconnectIntervalMs = 5000;
+
+    // The backend replays up to 24h of recent history (same message format as live
+    // packets) immediately after a client connects, so the time-series plots can be
+    // filled in at startup. The map windows must NOT display that replay — they should
+    // only ever show data as it newly arrives. Each packet carries its own observation
+    // time in geojson.time; a packet is treated as live only if that time is within a
+    // small tolerance of wall-clock "now". Replayed history packets (which carry old
+    // timestamps) are parsed (for validation) but discarded before touching the map.
+  const MAP_LIVE_TOLERANCE_MS = 20000;
+  const isLiveMapPacket = geojson => {
+    if (typeof geojson.time !== 'string') return true;
+    const hasTZ = /[Zz]|[+-]\d\d:?\d\d$/.test(geojson.time);
+    const ms = Date.parse(hasTZ ? geojson.time : `${geojson.time}Z`);
+    if (!Number.isFinite(ms)) return true;
+    return Date.now() - ms <= MAP_LIVE_TOLERANCE_MS;
+    };
+
+  const connectWebSocket = () => {
+    const ws = new WebSocket(wsUrl);
+    ws.onopen = () => console.info(`Connected to radar data at ${wsUrl}`);
+    ws.onmessage = ({ data }) => {
+      const geojson = RadarPayload.parse(data, [7045, 7046]);
+      if (!geojson) {
+        console.error('Ignoring invalid or out-of-range South radar update');
+        return;
+      }
+      if (!isLiveMapPacket(geojson)) return; // discard replayed startup history
+      const socketId = geojson.socket_id;
+      if (!geojson.beam_id.endsWith(':outline')) {
+        RadarStatus.markPacketReceived(geojson.station_name);
+        RadarPayload.setBounded(socketInfo, socketId, {
+          stationName: geojson.station_name, beam: geojson.beam,
+          pkt_time: geojson.pkt_time ?? geojson.time,
+          frequency: geojson.frequency, noise: geojson.noise, updatedAt: Date.now()
+        }, 4);
+      }
+      if (RadarPayload.isValidColorMap(geojson.v_cmap)) {
+        currentVCmap = geojson.v_cmap;
+        if (selectedProduct === 'velocity') updateLegendBar();
+      }
+      if (RadarPayload.isValidColorMap(geojson.p_cmap)) {
+        currentPCmap = geojson.p_cmap;
+        if (selectedProduct === 'power' || selectedProduct === 'width') updateLegendBar();
+      }
+      const outlineFeatures = geojson.features.filter(f => f.properties?.kind === 'fov-outline');
+      if (outlineFeatures.length > 0) {
+        RadarPayload.setBounded(fovOutlines, geojson.beam_id, outlineFeatures, 4);
+      } else {
+        RadarPayload.setBounded(
+          beamData,
+          geojson.beam_id,
+          { features: geojson.features, updatedAt: Date.now() },
+          128
+        );
+      }
+      updateRadarSource();
+    };
+    ws.onerror = error => console.error(`WebSocket connection error at ${wsUrl}`, error);
+    ws.onclose = () => {
+      console.warn('WebSocket disconnected; retrying in 5 seconds');
+      window.setTimeout(connectWebSocket, reconnectIntervalMs);
+    };
+  };
+  connectWebSocket();
+  window.setInterval(updateRadarSource, 1000);
+})();
+</script>
+
+<!-- ======================= Summary Plots: rolling 24h range-time (RTI) plot ======================= -->
+<!--
+  Backend now sends, per radar-cell feature: raw numeric power (SNR dB), velocity (m/s),
+  and spectral width (w_l, m/s), plus per-packet s_range (slant range, km, to the first/near
+  gate of the beam) and rsep (km, gate spacing) used to size/position each cell along the
+  range axis — slant range is the center of each pixel. Per-packet noise.skynoise and
+  noise.search are both plotted on the frequency/noise strip alongside the sounding frequency.
+
+  Unlike the live map windows (which discard the backend's startup history replay so they
+  only ever show newly-arriving data), the RTI plots intentionally DO use that replay — it is
+  the only way to fill in the rolling 24h window immediately at page load.
+-->
+<script>
+(function(){
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const DEFAULT_RSEP = 45; // km, used only if a packet omits rsep
+  const MAX_RANGE_KM = 5000; // plotting ceiling safeguard
+  const MAX_SAMPLES_PER_BEAM = 15_000;
+  const MAX_FREQUENCY_SAMPLES_PER_RADAR = 30_000;
+
+  const radarMeta = {
+    kodiak:     { label: 'Kodiak',      wsPort: 8765, match: n => n.includes('kodiak') },
+    kingsalmon: { label: 'King Salmon', wsPort: 8765, match: n => n.includes('king') },
+    southpole:  { label: 'South Pole',  wsPort: 8766, match: n => n.includes('south') || n.includes('sps') },
+    mcmurdo:    { label: 'McMurdo',     wsPort: 8766, match: n => n.includes('mcmurdo') || n.includes('mcm') }
+  };
+
+  // samples[radarKey][beam] = array of { t, rsep, cells:[{s_range,power,velocity,width}] }, time-ascending
+  const samples = {};
+  const freqHistory = {}; // freqHistory[radarKey] = array of {t, beam, freq, skynoise, searchnoise}
+  // rangeBounds[radarKey][beam] = { min, max } fixed slant-range plotting window, derived from
+  // the most recently received frang/nrang/rsep for that beam: min = frang, max = frang + nrang*rsep.
+  const rangeBounds = {};
+  for (const key of Object.keys(radarMeta)) { samples[key] = {}; freqHistory[key] = []; rangeBounds[key] = {}; }
+
+  // Match the map windows exactly: velocity/power cells are colored directly from the
+  // backend's precomputed per-feature hex fields (velocity_color/color, power_color), not
+  // re-derived from raw values + an assumed cmap-to-range mapping. Spectral width has no
+  // dedicated backend color field, so it uses the same client-side widthColorScale ramp
+  // (domain 0..200 m/s) that the map windows use. The v_cmap/p_cmap arrays are used only
+  // to build the legend bars (as evenly-spaced CSS gradients), exactly like the map legends.
+  let latestVCmap = null;
+  let latestPCmap = null;
+  const widthColorScaleRTI = d3.scaleLinear()
+    .domain([0, 25, 75, 125, 175, 200])
+    .range(['#000080', '#0000ff', '#00ffff', '#ffff00', '#ff0000', '#800000'])
+    .clamp(true);
+  const cmapToGradientCSSVertical = cmap => {
+    if (!RadarPayload.isValidColorMap(cmap)) return null;
+    if (cmap.length === 1) return cmap[0];
+    // CSS linear-gradient stop positions must be listed in increasing order, or the
+    // browser clamps out-of-order stops up to the previous one — collapsing most of
+    // the bar to a single color. So keep stops ascending (0%→100%) and use "to top"
+    // so cmap[0] (low value) lands at the bottom and cmap[last] (high value) at the top,
+    // matching the legend's number labels (+max at top, min at bottom).
+    const stops = cmap.map((c, i) => `${c} ${(i / (cmap.length - 1) * 100).toFixed(2)}%`);
+    return `linear-gradient(to top, ${stops.join(', ')})`;
+  };
+  const defaultVelGradient = 'linear-gradient(to bottom, #FFDDE0 0%, #8B0000 42%, #808080 50%, #A6CEE3 60%, #A6CEE3 100%)';
+  const defaultPowerGradient = 'linear-gradient(to bottom, #800000 0%, #ff0000 12.5%, #ffff00 37.5%, #00ffff 62.5%, #0000ff 87.5%, #000080 100%)';
+  const defaultWidthGradient = defaultPowerGradient;
+
+  const matchRadarKey = name => {
+    const n = (name || '').toLowerCase();
+    for (const [key, meta] of Object.entries(radarMeta)) {
+      if (meta.match(n)) return key;
+    }
+    return null;
+  };
+
+  const pruneOld = (arr, maxLength) => {
+    const cutoff = Date.now() - DAY_MS;
+    let i = 0;
+    while (i < arr.length && arr[i].t < cutoff) i++;
+    if (i > 0) arr.splice(0, i);
+    if (arr.length > maxLength) arr.splice(0, arr.length - maxLength);
+  };
+
+  // Extract the numeric slant range (km) for a feature's cell, preferring an explicit
+  // per-feature s_range property, else falling back to the packet-level s_range as the
+  // range of the first gate combined with rsep*gate index.
+  const cellRange = (props, packetSRange, rsep, index) => {
+    if (typeof props.s_range === 'number') return props.s_range;
+    if (typeof props.slant_range === 'number') return props.slant_range;
+    if (typeof packetSRange === 'number') return packetSRange + index * rsep;
+    return null;
+  };
+
+  // On connect, the backend replays recent history (same message format as live packets,
+  // sent oldest-first) before switching to live broadcast, so the 24h plot can be filled in
+  // immediately at startup instead of building up only from that point forward. Each replayed
+  // (and live) packet carries its own observation time in geojson.time (ISO, naive/UTC from
+  // the backend), which must be used as the sample's timestamp instead of Date.now() — otherwise
+  // every replayed historical packet would be stamped with "now" and pile up at the right edge
+  // of the plot instead of appearing at its correct historical x-position.
+  const parsePacketTime = geojson => {
+    if (typeof geojson.time === 'string') {
+      const hasTZ = /[Zz]|[+-]\d\d:?\d\d$/.test(geojson.time);
+      const ms = Date.parse(hasTZ ? geojson.time : `${geojson.time}Z`);
+      const now = Date.now();
+      if (Number.isFinite(ms) && ms >= now - DAY_MS - 60_000 && ms <= now + 5 * 60_000) {
+        return ms;
+      }
+    }
+    return null;
+  };
+
+  const ingest = geojson => {
+    if (typeof geojson.station_name !== 'string') return;
+    const radarKey = matchRadarKey(geojson.station_name);
+    if (!radarKey) return;
+    const now = Date.now();
+    const packetTime = parsePacketTime(geojson);
+    if (packetTime === null) return;
+
+    const beam = geojson.beam;
+    if (!Number.isInteger(beam) || beam < 0 || beam > 63) return;
+
+    if (RadarPayload.isValidColorMap(geojson.v_cmap)) latestVCmap = geojson.v_cmap;
+    if (RadarPayload.isValidColorMap(geojson.p_cmap)) latestPCmap = geojson.p_cmap;
+
+    const noiseObj = geojson.noise || {};
+    const skynoise = Number(noiseObj.skynoise ?? geojson['noise.skynoise']);
+    const searchnoise = Number(noiseObj.search ?? geojson['noise.search']);
+    if (geojson.frequency !== undefined) {
+      const hist = freqHistory[radarKey];
+      hist.push({
+        t: packetTime,
+        beam,
+        freq: Number(geojson.frequency),
+        skynoise: Number.isFinite(skynoise) ? skynoise : null,
+        searchnoise: Number.isFinite(searchnoise) ? searchnoise : null
+      });
+      // Keep history time-ordered: live packets always arrive after replayed history, but a
+      // backend could in principle interleave sockets slightly out of order across stations.
+      hist.sort((a, b) => a.t - b.t);
+      pruneOld(hist, MAX_FREQUENCY_SAMPLES_PER_RADAR);
+    }
+
+    if (!Array.isArray(geojson.features)) return;
+    const cellFeatures = geojson.features.filter(f => f.properties?.kind === 'radar-cell' || f.properties?.kind === undefined);
+    if (cellFeatures.length === 0) return;
+
+    const rsep = Number.isFinite(geojson.rsep) ? geojson.rsep : DEFAULT_RSEP;
+    if (rsep <= 0 || rsep > MAX_RANGE_KM) return;
+    const packetSRange = typeof geojson.s_range === 'number' ? geojson.s_range : null;
+
+    // Fixed plotting range window for this beam: frang (km, first range) to
+    // frang + nrang*rsep (km), per the backend's frang/nrang/rsep parameters.
+    if (
+      Number.isFinite(geojson.frang) &&
+      Number.isInteger(geojson.nrang) &&
+      geojson.frang >= 0 &&
+      geojson.nrang > 0 &&
+      geojson.nrang <= 1024
+    ) {
+      const min = geojson.frang;
+      const max = geojson.frang + geojson.nrang * rsep;
+      if (max > min && max <= MAX_RANGE_KM) {
+        rangeBounds[radarKey][beam] = { min, max };
+      }
+    }
+
+    // Accept the standard SuperDARN field names (v, p_l, w_l) as well as the
+    // more verbose aliases (velocity, power), whichever the feed actually sends.
+    const firstNumber = (props, keys) => {
+      for (const k of keys) {
+        if (Number.isFinite(props[k])) return props[k];
+      }
+      return null;
+    };
+    const cells = cellFeatures.map((f, i) => {
+      const p = f.properties || {};
+      const range = cellRange(p, packetSRange, rsep, i);
+      const widthVal = firstNumber(p, ['w_l', 'width']);
+      return {
+        s_range: range,
+        // Use the backend's precomputed per-feature colors directly, exactly like the
+        // map windows do, instead of re-deriving color from a raw value + assumed range.
+        velocityColor: p.velocity_color || p.color || null,
+        powerColor: p.power_color || null,
+        widthColor: typeof widthVal === 'number' ? widthColorScaleRTI(widthVal) : null
+      };
+    }).filter(c => Number.isFinite(c.s_range) && c.s_range >= 0 && c.s_range <= MAX_RANGE_KM);
+
+    if (cells.length === 0) return;
+    if (!samples[radarKey][beam]) samples[radarKey][beam] = [];
+    const arr = samples[radarKey][beam];
+    arr.push({ t: packetTime, rsep, cells });
+    // Replayed history arrives oldest-first on connect, then live packets follow — keep the
+    // array sorted so drawParamCanvas can rely on left-to-right time order.
+    arr.sort((a, b) => a.t - b.t);
+    pruneOld(arr, MAX_SAMPLES_PER_BEAM);
+  };
+
+  // Independent listener sockets purely for RTI history (assumes server supports multiple subscribers per port).
+  const openListener = port => {
+    const wsHost = window.location.hostname || '127.0.0.1';
+    const ws = new WebSocket(`ws://${wsHost}:${port}/`);
+    ws.onmessage = ({ data }) => {
+      const sourcePorts = port === 8765 ? [7043, 7044] : [7045, 7046];
+      const packet = RadarPayload.parse(data, sourcePorts);
+      if (!packet) {
+        console.warn(`Ignoring invalid radar update from WebSocket port ${port}`);
+        return;
+      }
+      ingest(packet);
+    };
+    ws.onclose = () => window.setTimeout(() => openListener(port), 5000);
+    ws.onerror = () => {};
+  };
+  openListener(8765);
+  openListener(8766);
+
+  // --- UI wiring ---
+  const radarSelect = document.getElementById('rti-radar-select');
+  const beamSelect = document.getElementById('rti-beam-select');
+  const meta = document.getElementById('rti-meta');
+  const plotWrap = document.getElementById('rti-plot');
+  const placeholder = document.getElementById('rti-placeholder');
+  const axisLabels = document.getElementById('rti-axis-labels');
+
+  for (let b = 0; b <= 15; b++) {
+    const opt = document.createElement('option');
+    opt.value = String(b);
+    opt.textContent = `Beam ${b}`;
+    beamSelect.appendChild(opt);
+  }
+
+  const canvases = {
+    freq: document.getElementById('rti-freq-canvas'),
+    vel: document.getElementById('rti-vel-canvas'),
+    pwr: document.getElementById('rti-pwr-canvas'),
+    width: document.getElementById('rti-width-canvas')
+  };
+  const HOUR_MS = 60 * 60 * 1000;
+  // Legend bars are built from the backend's live v_cmap/p_cmap hex arrays, exactly like
+  // the map windows' legends, so the RTI legend always matches whatever colors the backend
+  // is actually using. Falls back to a static approximation only until the first packet
+  // carrying v_cmap/p_cmap arrives.
+  const refreshRtiLegendBars = () => {
+    document.getElementById('rti-vel-bar').style.background =
+      cmapToGradientCSSVertical(latestVCmap) || defaultVelGradient;
+    document.getElementById('rti-pwr-bar').style.background =
+      cmapToGradientCSSVertical(latestPCmap) || defaultPowerGradient;
+    document.getElementById('rti-width-bar').style.background = defaultWidthGradient;
+  };
+  refreshRtiLegendBars();
+
+  // Draws a range-time plot where the y-axis is real slant range (km): each cell is a
+  // rectangle whose vertical center is its s_range and whose height is that sample's rsep,
+  // so rsep controls pixel size and s_range positions the pixel center, per-beam-sweep.
+  // Colors come directly from each cell's precomputed color field (colorField), matching
+  // the map windows exactly rather than re-deriving color from a raw value.
+  const drawTimeGrid = (ctx, width, height, timeStart, timeEnd, dpr) => {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(80, 95, 120, 0.14)';
+    ctx.lineWidth = 1 / dpr;
+    ctx.beginPath();
+    for (let tick = Math.ceil(timeStart / HOUR_MS) * HOUR_MS; tick < timeEnd; tick += HOUR_MS) {
+      const x = ((tick - timeStart) / (timeEnd - timeStart)) * width;
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, height);
+    }
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  const drawParamCanvas = (canvas, arr, colorField, rangeMin, rangeMax, timeStart, timeEnd) => {
+    const wrap = canvas.parentElement;
+    const rect = wrap.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(1, Math.round(rect.width * dpr));
+    canvas.height = Math.max(1, Math.round(rect.height * dpr));
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+    ctx.fillStyle = '#f7f9fc';
+    ctx.fillRect(0, 0, rect.width, rect.height);
+
+    if (!arr || arr.length === 0 || rangeMax <= rangeMin) {
+      drawTimeGrid(ctx, rect.width, rect.height, timeStart, timeEnd, dpr);
+      return;
+    }
+    const span = rangeMax - rangeMin;
+    const colW = Math.max(1.2, rect.width / (DAY_MS / (60 * 1000))); // ~1 col per minute of width budget
+    const yForRange = r => rect.height * (1 - (r - rangeMin) / span);
+    for (const sample of arr) {
+      if (sample.t < timeStart || sample.t > timeEnd) continue;
+      const x = ((sample.t - timeStart) / (timeEnd - timeStart)) * rect.width;
+      const pixH = Math.max(1, (sample.rsep / span) * rect.height);
+      for (const c of sample.cells) {
+        const color = c[colorField];
+        if (!color || c.s_range === null) continue;
+        const yCenter = yForRange(c.s_range);
+        ctx.fillStyle = color;
+        ctx.fillRect(x, yCenter - pixH / 2, colW, pixH);
+      }
+    }
+    drawTimeGrid(ctx, rect.width, rect.height, timeStart, timeEnd, dpr);
+  };
+
+  const drawFreqCanvas = (canvas, hist, timeStart, timeEnd) => {
+    const wrap = canvas.parentElement;
+    const rect = wrap.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(1, Math.round(rect.width * dpr));
+    canvas.height = Math.max(1, Math.round(rect.height * dpr));
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+    ctx.fillStyle = '#f7f9fc';
+    ctx.fillRect(0, 0, rect.width, rect.height);
+    drawTimeGrid(ctx, rect.width, rect.height, timeStart, timeEnd, dpr);
+    if (!hist || hist.length === 0) return;
+
+    const drawSeries = (key, color, dash) => {
+      const vals = hist.map(h => h[key]).filter(Number.isFinite);
+      if (vals.length === 0) return;
+      const vMin = Math.min(...vals), vMax = Math.max(...vals, vMin + 1);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.3;
+      ctx.setLineDash(dash || []);
+      ctx.beginPath();
+      let started = false;
+      for (const h of hist) {
+        if (h.t < timeStart || h.t > timeEnd || !Number.isFinite(h[key])) continue;
+        const x = ((h.t - timeStart) / (timeEnd - timeStart)) * rect.width;
+        const y = rect.height - ((h[key] - vMin) / (vMax - vMin)) * rect.height;
+        if (!started) { ctx.moveTo(x, y); started = true; } else { ctx.lineTo(x, y); }
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    };
+    drawSeries('freq', '#1E407C');
+    drawSeries('skynoise', '#D96B27', [5, 3]);
+    drawSeries('searchnoise', '#2E9E4F', [1, 2]);
+  };
+
+  let currentRadar = '';
+  let currentBeam = '';
+
+  const rangeLabelIds = {
+    vel: ['rti-vel-range-max', 'rti-vel-range-min'],
+    pwr: ['rti-pwr-range-max', 'rti-pwr-range-min'],
+    width: ['rti-width-range-max', 'rti-width-range-min']
+  };
+
+  const latestPacketTime = (radarKey, beam) => {
+    let latest = -Infinity;
+    const history = freqHistory[radarKey];
+    for (const sample of history) {
+      if (sample.beam === beam) latest = Math.max(latest, sample.t);
+    }
+    const beamSamples = samples[radarKey][beam];
+    if (beamSamples?.length > 0) latest = Math.max(latest, beamSamples[beamSamples.length - 1].t);
+    return Number.isFinite(latest) ? latest : Date.now();
+  };
+
+  const refreshAxisLabels = (timeStart, timeEnd) => {
+    axisLabels.replaceChildren();
+    for (let tick = Math.ceil(timeStart / HOUR_MS) * HOUR_MS; tick <= timeEnd; tick += HOUR_MS) {
+      const x = ((tick - timeStart) / (timeEnd - timeStart)) * 100;
+      const mark = document.createElement('div');
+      mark.className = 'rti-axis-tick';
+      mark.style.left = `${x}%`;
+      const hour = new Date(tick).getUTCHours();
+      if (hour % 4 === 0) {
+        mark.classList.add('rti-axis-hour-label');
+        const label = document.createElement('span');
+        label.textContent = `${String(hour).padStart(2, '0')}:00 UTC`;
+        mark.appendChild(label);
+      }
+      axisLabels.appendChild(mark);
+    }
+  };
+
+  const render = () => {
+    if (!currentRadar || currentBeam === '') return;
+    const beam = Number(currentBeam);
+    const arr = (samples[currentRadar] && samples[currentRadar][currentBeam]) || [];
+    const beamFrequencyHistory = freqHistory[currentRadar].filter(sample => sample.beam === beam);
+    const timeEnd = latestPacketTime(currentRadar, beam);
+    const timeStart = timeEnd - DAY_MS;
+
+    // Fixed range axis: [frang, frang + nrang*rsep] as last reported for this beam,
+    // rather than auto-scaling to whatever cells happen to be in the retained window.
+    const bounds = rangeBounds[currentRadar] && rangeBounds[currentRadar][currentBeam];
+    let rangeMin, rangeMax;
+    if (bounds) {
+      rangeMin = bounds.min; rangeMax = bounds.max;
+    } else {
+      rangeMin = 0; rangeMax = 1;
+    }
+
+    refreshRtiLegendBars();
+    drawFreqCanvas(canvases.freq, beamFrequencyHistory, timeStart, timeEnd);
+    drawParamCanvas(canvases.vel, arr, 'velocityColor', rangeMin, rangeMax, timeStart, timeEnd);
+    drawParamCanvas(canvases.pwr, arr, 'powerColor', rangeMin, rangeMax, timeStart, timeEnd);
+    drawParamCanvas(canvases.width, arr, 'widthColor', rangeMin, rangeMax, timeStart, timeEnd);
+    refreshAxisLabels(timeStart, timeEnd);
+
+    for (const [max, min] of Object.values(rangeLabelIds)) {
+      document.getElementById(max).textContent = `${Math.round(rangeMax)} km`;
+      document.getElementById(min).textContent = `${Math.round(rangeMin)} km`;
+    }
+
+    meta.textContent = arr.length > 0
+      ? `Rolling 24-hour window · ${arr.length} beam sweeps received · live`
+      : `Rolling 24-hour window · no data received yet for this radar/beam`;
+  };
+
+  const updateSelectionUI = () => {
+    const hasSelection = currentRadar && currentBeam !== '';
+    plotWrap.style.display = hasSelection ? '' : 'none';
+    placeholder.style.display = hasSelection ? 'none' : '';
+    if (hasSelection) render();
+  };
+
+  radarSelect.addEventListener('change', () => {
+    currentRadar = radarSelect.value;
+    updateSelectionUI();
+  });
+  beamSelect.addEventListener('change', () => {
+    currentBeam = beamSelect.value;
+    updateSelectionUI();
+  });
+
+  // Default to Kodiak, Beam 8 on page load.
+  radarSelect.value = 'kodiak';
+  beamSelect.value = '8';
+  currentRadar = radarSelect.value;
+  currentBeam = beamSelect.value;
+  updateSelectionUI();
+
+  new ResizeObserver(() => { if (currentRadar && currentBeam !== '') render(); }).observe(plotWrap);
+  window.setInterval(() => { if (currentRadar && currentBeam !== '') render(); }, 5000);
+
+})();
+</script>
+
+</body>
+</html>
