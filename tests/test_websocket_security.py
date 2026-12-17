@@ -28,6 +28,22 @@ class WebSocketOriginTests(unittest.TestCase):
             with self.subTest(origin=origin):
                 self.assertFalse(is_allowed_websocket_origin(origin))
 
+    def test_allows_origin_matching_remote_feed_host(self):
+        self.assertTrue(
+            is_allowed_websocket_origin(
+                "http://146.186.163.141",
+                "146.186.163.141:8765",
+            )
+        )
+
+    def test_rejects_origin_not_matching_remote_feed_host(self):
+        self.assertFalse(
+            is_allowed_websocket_origin(
+                "http://example.com",
+                "146.186.163.141:8765",
+            )
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

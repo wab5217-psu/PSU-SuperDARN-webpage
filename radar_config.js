@@ -1,0 +1,1 @@
+window.RADAR_FEED_HOST = '146.186.163.141';

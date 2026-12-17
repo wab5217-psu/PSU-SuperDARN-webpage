@@ -537,6 +537,7 @@
   </footer>
 
 <!-- ======================= Northern Window: Kodiak / King Salmon (MapLibre) ======================= -->
+<script src="./radar_config.js"></script>
 <script src="./radar_payload.js"></script>
 <script src="./radar_status.js"></script>
 <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"
@@ -746,7 +747,7 @@
     }
     selectProduct('velocity');
 
-    const wsHost = window.location.hostname || '127.0.0.1';
+    const wsHost = window.RADAR_FEED_HOST;
     const wsUrl = `ws://${wsHost}:8765/`;
     const reconnectIntervalMs = 5000;
 
@@ -1096,7 +1097,7 @@
       mapWindow.append(errorBox);
     });
 
-  const wsHost = window.location.hostname || '127.0.0.1';
+  const wsHost = window.RADAR_FEED_HOST;
   const wsUrl = `ws://${wsHost}:8766/`;
   const reconnectIntervalMs = 5000;
 
@@ -1364,7 +1365,7 @@
 
   // Independent listener sockets purely for RTI history (assumes server supports multiple subscribers per port).
   const openListener = port => {
-    const wsHost = window.location.hostname || '127.0.0.1';
+    const wsHost = window.RADAR_FEED_HOST;
     const ws = new WebSocket(`ws://${wsHost}:${port}/`);
     ws.onmessage = ({ data }) => {
       const sourcePorts = port === 8765 ? [7043, 7044] : [7045, 7046];

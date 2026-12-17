@@ -1,7 +1,7 @@
 from urllib.parse import urlsplit
 
 
-def is_allowed_websocket_origin(origin):
+def is_allowed_websocket_origin(origin, request_host=None):
     if origin is None or origin in {"null", "file://"}:
         return True
     if not isinstance(origin, str):
@@ -11,7 +11,13 @@ def is_allowed_websocket_origin(origin):
         parsed.port
         return (
             parsed.scheme == "http"
-            and parsed.hostname in {"localhost", "127.0.0.1", "::1"}
+            and (
+                parsed.hostname in {"localhost", "127.0.0.1", "::1"}
+                or (
+                    request_host is not None
+                    and parsed.hostname == urlsplit(f"//{request_host}").hostname
+                )
+            )
             and parsed.username is None
             and parsed.password is None
             and not parsed.path

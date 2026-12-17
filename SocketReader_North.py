@@ -30,7 +30,7 @@ pscale = [0,40]
 MAX_CELL_DIAMETER_KM = 200.0
 EARTH_RADIUS_KM = 6371.0088
 
-WEBHOST = "127.0.0.1"
+WEBHOST = "0.0.0.0"
 WEBPORT = 8765
 _websocket_loop = None
 _websocket_clients = set()
@@ -45,7 +45,10 @@ _websocket_history = SQLiteWebSocketHistory(
 
 
 async def websocket_handler(request):
-	if not is_allowed_websocket_origin(request.headers.get("Origin")):
+	if not is_allowed_websocket_origin(
+		request.headers.get("Origin"),
+		request.host,
+	):
 		raise web.HTTPForbidden(text="WebSocket origin is not allowed")
 	websocket = web.WebSocketResponse()
 	await websocket.prepare(request)

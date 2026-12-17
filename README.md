@@ -4,6 +4,11 @@ This is the code for the PSU SuperDARN web site. The site provides some backgrou
 page to display real-time feeds from the four SuperDARN radars operated by the group. The real-time data feed is provided
 through a socket connection to ports on the host system.
 
+The browser connects to the North and South WebSocket feeds on ports 8765 and
+8766. Set their shared destination IP in `radar_config.js` when moving the
+feed to another host. Both ports must be reachable by the browsers displaying
+the real-time page.
+
 ## Local Setup
 
 The pydmap scripts connect to the ports for the various radars and server to forward the data to the SocketReader scripts, which 

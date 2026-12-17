@@ -67,7 +67,7 @@
   };
 
   const connectFeed = (websocketPort, sourcePorts) => {
-    const host = window.location.hostname || '127.0.0.1';
+    const host = global.RADAR_FEED_HOST;
     const url = `ws://${host}:${websocketPort}/`;
     const websocket = new WebSocket(url);
     websocket.onmessage = ({ data }) => {
