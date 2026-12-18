@@ -428,7 +428,7 @@
         </div>
         <div class="control date-control">
           <label for="plot-date">Date</label>
-          <input id="plot-date" type="date" value="2026-12-10">
+          <input id="plot-date" type="date">
         </div>
         <div class="date-navigation" aria-label="Change plot date">
           <button id="plot-previous" type="button">Previous</button>
@@ -478,21 +478,23 @@
     };
 
     let plotRequestId = 0;
+    let plotDiscoveryId = 0;
 
-    const selectedPlotUrls = () => {
-      const [year, month, day] = dateInput.value.split('-');
+    const plotUrlsFor = (radar, dateValue) => {
+      const [year, month, day] = dateValue.split('-');
       if (!year || !month || !day) return null;
-      const radar = radarSelect.value;
       const plotLocation = plotDirectoryByRadar[radar];
       if (!plotLocation) return null;
       const date = `${year}${month}${day}`;
       const { radarDirectory, channel } = plotLocation;
       const directory = `${plotUrlBase}${radarDirectory}/${channel}/${year}/${month}.${day}`;
       const filename = `RTI-${radarDirectory}.${channel}-p_l-beam_09-${date}0000_${date}2359`;
-      return { png: `${directory}/${filename}-1.png`, pdf: `${directory}/${filename}.pdf` };
+      return { png: `${directory}/${filename}.png`, pdf: `${directory}/${filename}.pdf` };
     };
 
-    const updatePlot = () => {
+    const selectedPlotUrls = () => plotUrlsFor(radarSelect.value, dateInput.value);
+
+    const updatePlot = availability => {
       const requestId = ++plotRequestId;
       const urls = selectedPlotUrls();
       plotImage.classList.remove('is-visible');
@@ -528,8 +530,73 @@
           pdfViewer.hidden = false;
         }
       };
-      plotImage.src = urls.png;
-      openPlot.href = urls.pdf;
+      if (availability?.png === false) {
+        pdfViewer.src = urls.pdf;
+        pdfViewer.hidden = false;
+      } else {
+        plotImage.src = urls.png;
+      }
+      if (availability?.pdf === false) {
+        openPlot.removeAttribute('href');
+      } else {
+        openPlot.href = urls.pdf;
+      }
+    };
+
+    const plotExists = async url => {
+      const response = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+      if (response.status === 404) return false;
+      if (!response.ok) {
+        throw new Error(`Could not check plot availability (${response.status})`);
+      }
+      return true;
+    };
+
+    const findLatestKodiakPlot = async () => {
+      const discoveryId = ++plotDiscoveryId;
+      const maxLookbackDays = 366;
+      const batchSize = 14;
+      const today = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
+      if (!canLoadHostedPlots) {
+        status.textContent = 'Serve this page over HTTP(S) to find and load the latest Kodiak plot.';
+        return;
+      }
+      status.textContent = 'Searching for the latest available Kodiak plot…';
+
+      try {
+        for (let offset = 0; offset < maxLookbackDays; offset += batchSize) {
+          const batchLength = Math.min(batchSize, maxLookbackDays - offset);
+          const dates = Array.from({ length: batchLength }, (_, index) => {
+            const date = new Date(today);
+            date.setUTCDate(today.getUTCDate() - offset - index);
+            return date.toISOString().slice(0, 10);
+          });
+          const availablePlots = await Promise.all(dates.map(async date => {
+            const urls = plotUrlsFor('kod', date);
+            const [png, pdf] = await Promise.all([
+              plotExists(urls.png),
+              plotExists(urls.pdf)
+            ]);
+            return { date, png, pdf };
+          }));
+
+          if (discoveryId !== plotDiscoveryId || radarSelect.value !== 'kod') return;
+          const latestPlot = availablePlots.find(plot => plot.png || plot.pdf);
+          if (latestPlot) {
+            dateInput.value = latestPlot.date;
+            updatePlot(latestPlot);
+            return;
+          }
+        }
+
+        if (discoveryId === plotDiscoveryId && radarSelect.value === 'kod') {
+          status.textContent = 'No Kodiak summary plot was found in the last year.';
+        }
+      } catch (error) {
+        if (discoveryId === plotDiscoveryId) {
+          status.textContent = `Could not find the latest Kodiak plot: ${error.message}`;
+        }
+      }
     };
 
     const shiftDate = days => {
@@ -540,11 +607,17 @@
       updatePlot();
     };
 
-    radarSelect.addEventListener('change', updatePlot);
-    dateInput.addEventListener('change', updatePlot);
+    radarSelect.addEventListener('change', () => {
+      plotDiscoveryId++;
+      updatePlot();
+    });
+    dateInput.addEventListener('change', () => {
+      plotDiscoveryId++;
+      updatePlot();
+    });
     document.getElementById('plot-previous').addEventListener('click', () => shiftDate(-1));
     document.getElementById('plot-next').addEventListener('click', () => shiftDate(1));
-    updatePlot();
+    findLatestKodiakPlot();
   </script>
 </body>
 </html>
