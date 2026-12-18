@@ -747,8 +747,8 @@
     }
     selectProduct('velocity');
 
-    const wsHost = window.RADAR_FEED_HOST;
-    const wsUrl = `ws://${wsHost}:8765/`;
+    const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${wsProtocol}//${window.location.host}${window.RADAR_FEED1_PROXY_PATH}`;
     const reconnectIntervalMs = 5000;
 
     // The backend replays up to 24h of recent history (same message format as live
@@ -1097,8 +1097,8 @@
       mapWindow.append(errorBox);
     });
 
-  const wsHost = window.RADAR_FEED_HOST;
-  const wsUrl = `ws://${wsHost}:8766/`;
+  const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const wsUrl = `${wsProtocol}//${window.location.host}${window.RADAR_FEED2_PROXY_PATH}`;
   const reconnectIntervalMs = 5000;
 
     // The backend replays up to 24h of recent history (same message format as live
@@ -1365,8 +1365,11 @@
 
   // Independent listener sockets purely for RTI history (assumes server supports multiple subscribers per port).
   const openListener = port => {
-    const wsHost = window.RADAR_FEED_HOST;
-    const ws = new WebSocket(`ws://${wsHost}:${port}/`);
+    const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = port === 8765
+      ? `${wsProtocol}//${window.location.host}${window.RADAR_FEED1_PROXY_PATH}`
+      : `${wsProtocol}//${window.location.host}${window.RADAR_FEED2_PROXY_PATH}`;
+    const ws = new WebSocket(wsUrl);
     ws.onmessage = ({ data }) => {
       const sourcePorts = port === 8765 ? [7043, 7044] : [7045, 7046];
       const packet = RadarPayload.parse(data, sourcePorts);

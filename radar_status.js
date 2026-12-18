@@ -67,8 +67,11 @@
   };
 
   const connectFeed = (websocketPort, sourcePorts) => {
-    const host = global.RADAR_FEED_HOST;
-    const url = `ws://${host}:${websocketPort}/`;
+    const wsProtocol = global.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const proxyPath = websocketPort === 8765
+      ? global.RADAR_FEED1_PROXY_PATH
+      : global.RADAR_FEED2_PROXY_PATH;
+    const url = `${wsProtocol}//${global.location.host}${proxyPath}`;
     const websocket = new WebSocket(url);
     websocket.onmessage = ({ data }) => {
       const packet = global.RadarPayload.parse(data, sourcePorts);

@@ -10,7 +10,7 @@ def is_allowed_websocket_origin(origin, request_host=None):
         parsed = urlsplit(origin)
         parsed.port
         return (
-            parsed.scheme == "http"
+            parsed.scheme in {"http", "https"}
             and (
                 parsed.hostname in {"localhost", "127.0.0.1", "::1"}
                 or (
